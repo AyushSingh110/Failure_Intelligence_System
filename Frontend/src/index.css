@@ -1,39 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ── Design tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --bg-primary:    #070b12;
-  --bg-secondary:  #0b1017;
-  --bg-card:       #0f1620;
-  --bg-card-hover: #131c28;
-  --bg-elevated:   #172030;
-  --border:        #1a2535;
-  --border-bright: #243448;
-  --border-focus:  rgba(0,212,255,0.35);
+  --bg-primary:    #171b22;
+  --bg-secondary:  #1b2029;
+  --bg-card:       #20262f;
+  --bg-card-hover: #252c36;
+  --bg-elevated:   #2a313c;
+  --border:        #2e3541;
+  --border-bright: #3a4250;
+  --border-focus:  rgba(143,179,217,0.45);
 
-  --text-primary:   #dde8f5;
-  --text-secondary: #6e90b0;
-  --text-muted:     #374f65;
-  --text-dim:       #253545;
+  --text-primary:   #eceae4;
+  --text-secondary: #a8aeb8;
+  --text-muted:     #858d9a;
+  --text-dim:       #5a616d;
 
-  --accent-cyan:   #00d4ff;
-  --accent-green:  #00ff88;
-  --accent-red:    #ff4466;
-  --accent-amber:  #ffaa00;
-  --accent-purple: #a78bfa;
+  /* Names are kept so every page keeps working; the values are the verdict palette.
+     cyan = information / interactive, green = allow, red = block, amber = uncertain. */
+  --accent-cyan:   #8fb3d9;
+  --accent-green:  #4fb286;
+  --accent-red:    #e5534b;
+  --accent-amber:  #d9b44a;
+  --accent-purple: #a99bd6;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-body:    'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:    'IBM Plex Mono', ui-monospace, monospace;
 
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.02);
-  --shadow-elevated: 0 8px 32px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.04);
-  --shadow-glow-cyan:  0 0 20px rgba(0,212,255,0.12);
-  --shadow-glow-green: 0 0 20px rgba(0,255,136,0.12);
-  --shadow-glow-red:   0 0 20px rgba(255,68,102,0.12);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-card: none;
+  --shadow-elevated: 0 6px 24px rgba(0,0,0,0.28);
+  --shadow-glow-cyan:  none;
+  --shadow-glow-green: none;
+  --shadow-glow-red:   none;
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────────── */
@@ -45,17 +50,17 @@ html { scroll-behavior: smooth; }
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
-::selection { background: rgba(0,212,255,0.18); color: var(--text-primary); }
+::selection { background: rgba(143,179,217,0.28); color: var(--text-primary); }
 
 /* ── Typography ────────────────────────────────────────────────────────────── */
-.font-mono { font-family: 'JetBrains Mono', monospace !important; }
+.font-mono { font-family: var(--font-mono) !important; }
 
 /* ── Scrollbar ─────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar        { width: 3px; height: 3px; }
@@ -65,16 +70,16 @@ body {
 
 /* ── Focus ─────────────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(0,212,255,0.5);
+  outline: 2px solid var(--accent-amber);
   outline-offset: 2px;
 }
 
 /* ── Global button base ────────────────────────────────────────────────────── */
-button { font-family: 'Inter', sans-serif; }
+button { font-family: var(--font-body); }
 
 /* ── Global input base ─────────────────────────────────────────────────────── */
 input, textarea, select {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   background: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text-primary);
@@ -84,14 +89,14 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(0,212,255,0.06);
+  box-shadow: 0 0 0 3px rgba(143,179,217,0.10);
 }
 
 /* ── Utility classes ───────────────────────────────────────────────────────── */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    linear-gradient(rgba(236,234,228,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236,234,228,0.018) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -113,12 +118,11 @@ input:focus, textarea:focus, select:focus {
 
 /* Monospace label */
 .label-mono {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
-  text-transform: uppercase;
 }
 
 /* Status dot */
@@ -191,4 +195,10 @@ input:focus, textarea:focus, select:focus {
     display: flex !important; flex-direction: row !important;
     flex-wrap: wrap !important; gap: 4px !important;
   }
+}
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }

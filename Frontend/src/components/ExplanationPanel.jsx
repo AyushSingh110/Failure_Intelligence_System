@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 function SectionLabel({ children }) {
   return (
     <div style={{
-      fontFamily: 'JetBrains Mono, monospace',
+      fontFamily: 'var(--font-mono)',
       fontSize: '9px',
       fontWeight: 600,
       letterSpacing: '0.12em',
@@ -31,7 +31,7 @@ function ConfidenceMeter({ value, color = 'var(--accent-cyan)' }) {
       <span style={{
         minWidth: '42px',
         textAlign: 'right',
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'var(--font-mono)',
         fontSize: '11px',
         color,
       }}>
@@ -60,7 +60,7 @@ function SignalCard({ signal }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}>
         <div>
           <div style={{
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '11px',
             fontWeight: 600,
             color: 'var(--text-primary)',
@@ -72,7 +72,7 @@ function SignalCard({ signal }) {
           </div>
         </div>
         <div style={{
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '11px',
           color: directionColor,
           whiteSpace: 'nowrap',
@@ -103,9 +103,9 @@ function StepCard({ step, index }) {
         width: '14px',
         height: '14px',
         borderRadius: '50%',
-        border: '1px solid rgba(0,212,255,0.35)',
+        border: '1px solid rgba(143,179,217,0.35)',
         color: 'var(--accent-cyan)',
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'var(--font-mono)',
         fontSize: '9px',
         display: 'flex',
         alignItems: 'center',
@@ -114,7 +114,7 @@ function StepCard({ step, index }) {
         {index + 1}
       </div>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'var(--font-mono)',
         fontSize: '10px',
         color: 'var(--text-muted)',
         marginBottom: '4px',
@@ -130,7 +130,7 @@ function StepCard({ step, index }) {
       {step.inputs_used?.length > 0 && (
         <div style={{
           marginTop: '8px',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           color: 'var(--text-muted)',
         }}>
@@ -166,7 +166,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
         <div>
           <div style={{
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '10px',
             fontWeight: 600,
             letterSpacing: '0.12em',
@@ -188,10 +188,10 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
                 style={{
                   padding: '6px 10px',
                   borderRadius: '999px',
-                  border: `1px solid ${activeTab === tab.key ? 'rgba(0,212,255,0.28)' : 'var(--border)'}`,
-                  background: activeTab === tab.key ? 'rgba(0,212,255,0.12)' : 'transparent',
+                  border: `1px solid ${activeTab === tab.key ? 'rgba(143,179,217,0.28)' : 'var(--border)'}`,
+                  background: activeTab === tab.key ? 'rgba(143,179,217,0.12)' : 'transparent',
                   color: activeTab === tab.key ? 'var(--accent-cyan)' : 'var(--text-muted)',
-                  fontFamily: 'JetBrains Mono, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '11px',
                   cursor: 'pointer',
                 }}
@@ -220,10 +220,10 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
                 background: 'rgba(255,255,255,0.02)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginBottom: '4px' }}>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-primary)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-primary)' }}>
                     {item.factor?.replace(/_/g, ' ')}
                   </span>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--accent-cyan)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-cyan)' }}>
                     {(item.impact_score || 0).toFixed(2)}
                   </span>
                 </div>
@@ -270,10 +270,10 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
                 background: 'rgba(255,255,255,0.02)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-primary)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-primary)' }}>
                     {item.type?.replace(/_/g, ' ')}
                   </span>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
                     {Math.round((item.confidence || 0) * 100)}%
                   </span>
                 </div>
@@ -301,7 +301,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
                   border: '1px solid var(--border)',
                   background: 'rgba(255,255,255,0.02)',
                   color: 'var(--text-muted)',
-                  fontFamily: 'JetBrains Mono, monospace',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '10px',
                 }}>
                   {item.replace(/_/g, ' ')}

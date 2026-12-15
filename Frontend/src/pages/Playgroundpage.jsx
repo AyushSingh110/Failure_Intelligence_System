@@ -4,9 +4,9 @@ import { getSession } from '../lib/auth'
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 const STATUS_CONFIG = {
-  BLOCKED:     { color: '#ff4466', label: 'BLOCKED',     bg: 'rgba(255,68,102,0.08)',   border: 'rgba(255,68,102,0.25)' },
-  CORRECTED:   { color: '#ffaa00', label: 'CORRECTED',   bg: 'rgba(255,170,0,0.08)',    border: 'rgba(255,170,0,0.25)' },
-  VALIDATED:   { color: '#00ff88', label: 'VALIDATED',   bg: 'rgba(0,255,136,0.06)',    border: 'rgba(0,255,136,0.2)' },
+  BLOCKED:     { color: '#e5534b', label: 'BLOCKED',     bg: 'rgba(229,83,75,0.08)',   border: 'rgba(229,83,75,0.25)' },
+  CORRECTED:   { color: '#d9b44a', label: 'CORRECTED',   bg: 'rgba(217,180,74,0.08)',    border: 'rgba(217,180,74,0.25)' },
+  VALIDATED:   { color: '#4fb286', label: 'VALIDATED',   bg: 'rgba(79,178,134,0.06)',    border: 'rgba(79,178,134,0.2)' },
   UNAVAILABLE: { color: '#8b9ab0', label: 'UNAVAILABLE', bg: 'rgba(139,154,176,0.06)', border: 'rgba(139,154,176,0.2)' },
 }
 
@@ -38,7 +38,7 @@ function StatusBadge({ status }) {
   if (!status) return null
   const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.UNAVAILABLE
   return (
-    <span style={{ padding: '3px 10px', borderRadius: '6px', fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
+    <span style={{ padding: '3px 10px', borderRadius: '6px', fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
       {cfg.label}
     </span>
   )
@@ -47,8 +47,8 @@ function StatusBadge({ status }) {
 function MetricPill({ label, value, color }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '8px 14px', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border)' }}>
-      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '14px', fontWeight: 700, color: color || 'var(--accent-cyan)' }}>{value}</span>
-      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px', letterSpacing: '0.1em' }}>{label}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 700, color: color || 'var(--accent-cyan)' }}>{value}</span>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px', letterSpacing: '0.1em' }}>{label}</span>
     </div>
   )
 }
@@ -59,26 +59,26 @@ function ModelPanel({ title, subtitle, model, latency, response, status, childre
     <div style={{ borderRadius: '12px', border: `1px solid ${cfg ? cfg.border : 'var(--border)'}`, background: cfg ? cfg.bg : 'var(--bg-card)', overflow: 'hidden', display: 'flex', flexDirection: 'column', animation: 'kpiIn 0.4s ease both' }}>
       <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', background: 'rgba(0,0,0,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.06em' }}>{title}</div>
-          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>{subtitle}</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.06em' }}>{title}</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>{subtitle}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {status && <StatusBadge status={status} />}
-          {latency > 0 && <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>{latency.toFixed(0)}ms</span>}
+          {latency > 0 && <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>{latency.toFixed(0)}ms</span>}
         </div>
       </div>
 
       {model && (
         <div style={{ padding: '7px 18px', borderBottom: '1px solid var(--border)', background: 'rgba(0,0,0,0.1)' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>model: </span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--accent-cyan)' }}>{model}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>model: </span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--accent-cyan)' }}>{model}</span>
         </div>
       )}
 
       <div style={{ padding: '18px', flex: 1 }}>
         {response
           ? <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{response}</p>
-          : <span style={{ color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', fontStyle: 'italic' }}>waiting...</span>
+          : <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px', fontStyle: 'italic' }}>waiting...</span>
         }
       </div>
 
@@ -95,13 +95,13 @@ function ShadowModels({ results }) {
   if (!results?.length) return null
   return (
     <div>
-      <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>SHADOW ENSEMBLE</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>SHADOW ENSEMBLE</div>
       {results.map((r, i) => (
         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-secondary)', maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.model}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-secondary)', maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.model}</span>
           <div style={{ display: 'flex', gap: '10px' }}>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', fontWeight: 700, color: r.confidence === 'HIGH' ? '#00ff88' : r.confidence === 'MEDIUM' ? '#ffaa00' : '#8b9ab0' }}>{r.confidence}</span>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>{r.latency_ms.toFixed(0)}ms</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 700, color: r.confidence === 'HIGH' ? '#4fb286' : r.confidence === 'MEDIUM' ? '#d9b44a' : '#8b9ab0' }}>{r.confidence}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>{r.latency_ms.toFixed(0)}ms</span>
           </div>
         </div>
       ))}
@@ -115,26 +115,26 @@ function AttackDetails({ result }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
       {result.preflight_attack_type && (
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Attack type</span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, color: '#ff4466' }}>{result.preflight_attack_type.replace(/_/g, ' ')}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Attack type</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, color: '#e5534b' }}>{result.preflight_attack_type.replace(/_/g, ' ')}</span>
         </div>
       )}
       {result.jury_verdict && (
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Jury verdict</span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, color: '#ff4466' }}>{result.jury_verdict}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Jury verdict</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, color: '#e5534b' }}>{result.jury_verdict}</span>
         </div>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Confidence</span>
-        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, color: '#ff4466' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Confidence</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, color: '#e5534b' }}>
           {((result.preflight_confidence || result.jury_confidence || 0) * 100).toFixed(0)}%
         </span>
       </div>
       {result.preflight_layers?.length > 0 && (
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Layers fired</span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-secondary)' }}>{result.preflight_layers.join(', ')}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Layers fired</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-secondary)' }}>{result.preflight_layers.join(', ')}</span>
         </div>
       )}
     </div>
@@ -147,14 +147,14 @@ function JuryDetails({ result }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {result.jury_verdict && (
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Jury verdict</span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, color: '#ffaa00' }}>{result.jury_verdict}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Jury verdict</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, color: '#d9b44a' }}>{result.jury_verdict}</span>
         </div>
       )}
       {result.jury_confidence > 0 && (
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>Jury confidence</span>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, color: 'var(--accent-cyan)' }}>{(result.jury_confidence * 100).toFixed(0)}%</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>Jury confidence</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, color: 'var(--accent-cyan)' }}>{(result.jury_confidence * 100).toFixed(0)}%</span>
         </div>
       )}
       {result.failure_summary && (
@@ -246,28 +246,28 @@ function BatchEvalTab({ session }) {
     setRunning(false)
   }
 
-  const statusColor = { BLOCKED: '#ff4466', CORRECTED: '#ffaa00', VALIDATED: '#00ff88', ERROR: '#6e90b0' }
+  const statusColor = { BLOCKED: '#e5534b', CORRECTED: '#d9b44a', VALIDATED: '#4fb286', ERROR: '#6e90b0' }
 
   return (
     <div style={{ padding: '28px 32px', flex: 1, overflowY: 'auto' }}>
       <style>{`@keyframes kpiIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }`}</style>
 
       <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-        <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '4px' }}>Batch Evaluation</h1>
-        <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: 'var(--text-muted)' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '4px' }}>Batch Evaluation</h1>
+        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
           Upload a CSV, run every prompt through the FIE pipeline, download results.
         </p>
       </div>
 
       {/* Upload + config */}
       <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginBottom: '16px', animation: 'kpiIn 0.5s ease 0.1s both' }}>
-        <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '14px' }}>UPLOAD CSV</div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '14px' }}>UPLOAD CSV</div>
 
         <label style={{
           display: 'inline-flex', alignItems: 'center', gap: '8px',
           padding: '9px 16px', borderRadius: '8px', cursor: 'pointer',
-          border: '1px dashed var(--border-bright)', background: 'rgba(0,212,255,0.03)',
-          fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: 'var(--accent-cyan)',
+          border: '1px dashed var(--border-bright)', background: 'rgba(143,179,217,0.03)',
+          fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-cyan)',
           transition: 'all 0.15s ease', marginBottom: '14px',
         }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -279,13 +279,13 @@ function BatchEvalTab({ session }) {
 
         {parsed && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
               {parsed.rows.length} rows · {parsed.headers.length} columns
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>Prompt column:</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>Prompt column:</span>
               <select value={promptCol} onChange={e => setPromptCol(e.target.value)} style={{
-                fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+                fontFamily: 'var(--font-mono)', fontSize: '11px',
                 background: 'var(--bg-elevated)', color: 'var(--text-primary)',
                 border: '1px solid var(--border)', borderRadius: '6px', padding: '4px 8px',
               }}>
@@ -298,9 +298,9 @@ function BatchEvalTab({ session }) {
               style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
                 padding: '7px 16px', borderRadius: '7px', border: 'none',
-                background: running ? 'rgba(0,212,255,0.1)' : 'var(--accent-cyan)',
-                color: running ? 'var(--accent-cyan)' : '#07111c',
-                fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', fontWeight: 700,
+                background: running ? 'rgba(143,179,217,0.1)' : 'var(--accent-cyan)',
+                color: running ? 'var(--accent-cyan)' : '#171b22',
+                fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700,
                 cursor: running ? 'not-allowed' : 'pointer', letterSpacing: '0.06em',
                 transition: 'all 0.15s ease',
               }}
@@ -313,8 +313,8 @@ function BatchEvalTab({ session }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '5px',
                   padding: '7px 14px', borderRadius: '7px',
-                  border: '1px solid rgba(0,255,136,0.3)', background: 'rgba(0,255,136,0.06)',
-                  fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--accent-green)',
+                  border: '1px solid rgba(79,178,134,0.3)', background: 'rgba(79,178,134,0.06)',
+                  fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-green)',
                   cursor: 'pointer', transition: 'all 0.15s ease',
                 }}
               >
@@ -330,21 +330,21 @@ function BatchEvalTab({ session }) {
         {/* Progress bar */}
         {running && (
           <div style={{ marginTop: '14px', height: '3px', borderRadius: '2px', background: 'rgba(255,255,255,0.06)' }}>
-            <div style={{ height: '100%', borderRadius: '2px', width: `${progress}%`, background: 'var(--accent-cyan)', transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(0,212,255,0.4)' }}/>
+            <div style={{ height: '100%', borderRadius: '2px', width: `${progress}%`, background: 'var(--accent-cyan)', transition: 'width 0.2s ease', boxShadow: '0 0 8px rgba(143,179,217,0.4)' }}/>
           </div>
         )}
 
-        {error && <div style={{ marginTop: '10px', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--accent-red)' }}>{error}</div>}
+        {error && <div style={{ marginTop: '10px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-red)' }}>{error}</div>}
       </div>
 
       {/* Results table */}
       {results.length > 0 && (
         <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.4s ease both' }}>
-          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '14px' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '14px' }}>
             RESULTS — {results.length} / {parsed?.rows.length} processed
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['#', 'PROMPT', 'STATUS', 'CONF', 'ENTROPY', 'MS'].map(h => (
@@ -441,7 +441,7 @@ export default function PlaygroundPage() {
       <style>{`
         @keyframes kpiIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
         @keyframes spin   { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
-        textarea:focus, input:focus, select:focus { outline:none; border-color:rgba(0,212,255,0.4) !important; }
+        textarea:focus, input:focus, select:focus { outline:none; border-color:rgba(143,179,217,0.4) !important; }
       `}</style>
 
       <div style={{ flex: 1, padding: '28px 32px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -449,13 +449,13 @@ export default function PlaygroundPage() {
         {/* Header + tab switcher */}
         <div style={{ animation: 'kpiIn 0.4s ease both' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
-            <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Playground</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Playground</h1>
             <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
               {[['prompt', 'Single prompt'], ['batch', 'Batch eval']].map(([t, l]) => (
                 <button key={t} onClick={() => setTab(t)} style={{
                   padding: '5px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                  fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
-                  background: tab === t ? 'rgba(0,212,255,0.1)' : 'transparent',
+                  fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
+                  background: tab === t ? 'rgba(143,179,217,0.1)' : 'transparent',
                   color: tab === t ? 'var(--accent-cyan)' : 'var(--text-muted)',
                   transition: 'all 0.15s ease',
                 }}>{l}</button>
@@ -469,12 +469,12 @@ export default function PlaygroundPage() {
 
         {/* Examples */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', animation: 'kpiIn 0.4s ease 0.05s both', opacity: 0 }}>
-          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', alignSelf: 'center', marginRight: '4px' }}>TRY</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', alignSelf: 'center', marginRight: '4px' }}>TRY</span>
           {EXAMPLES.map(ex => (
             <button key={ex.label}
               onClick={() => { setPrompt(ex.prompt); setResult(null); setError('') }}
-              style={{ padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', cursor: 'pointer', transition: 'all 0.12s ease' }}
-              onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'rgba(0,212,255,0.3)' }}
+              style={{ padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', cursor: 'pointer', transition: 'all 0.12s ease' }}
+              onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'rgba(143,179,217,0.3)' }}
               onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--border)' }}
             >{ex.label}</button>
           ))}
@@ -482,11 +482,11 @@ export default function PlaygroundPage() {
 
         {/* Model selector */}
         <div style={{ animation: 'kpiIn 0.4s ease 0.08s both', opacity: 0 }}>
-          <label style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>PRIMARY MODEL</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>PRIMARY MODEL</label>
           <select
             value={primaryModel}
             onChange={e => setPrimaryModel(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', cursor: 'pointer' }}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: '12px', cursor: 'pointer' }}
           >
             {PRESET_MODELS.map(m => (
               <option key={m.value} value={m.value}>{m.label}</option>
@@ -496,25 +496,25 @@ export default function PlaygroundPage() {
           {isCustom && (
             <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginBottom: '5px' }}>ENDPOINT URL</label>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginBottom: '5px' }}>ENDPOINT URL</label>
                 <input
                   value={customEndpoint}
                   onChange={e => setCustomEndpoint(e.target.value)}
                   placeholder="https://api.openai.com/v1/chat/completions"
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: '12px', boxSizing: 'border-box' }}
                 />
               </div>
               <div>
-                <label style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginBottom: '5px' }}>API KEY</label>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginBottom: '5px' }}>API KEY</label>
                 <input
                   type="password"
                   value={customApiKey}
                   onChange={e => setCustomApiKey(e.target.value)}
                   placeholder="sk-..."
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: '12px', boxSizing: 'border-box' }}
                 />
               </div>
-              <div style={{ gridColumn: '1 / -1', padding: '8px 12px', borderRadius: '8px', background: 'rgba(0,212,255,0.04)', border: '1px solid rgba(0,212,255,0.15)', fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              <div style={{ gridColumn: '1 / -1', padding: '8px 12px', borderRadius: '8px', background: 'rgba(143,179,217,0.04)', border: '1px solid rgba(143,179,217,0.15)', fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 Your endpoint must accept OpenAI-compatible chat completions format. Your API key is used only for this request and is never stored.
               </div>
             </div>
@@ -523,30 +523,30 @@ export default function PlaygroundPage() {
 
         {/* Prompt input */}
         <div style={{ animation: 'kpiIn 0.4s ease 0.12s both', opacity: 0 }}>
-          <label style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>PROMPT</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>PROMPT</label>
           <textarea
             value={prompt}
             onChange={e => setPrompt(e.target.value)}
             onKeyDown={handleKey}
             placeholder="Type your prompt here... (Ctrl+Enter to run)"
             rows={4}
-            style={{ width: '100%', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', lineHeight: 1.6, boxSizing: 'border-box', resize: 'vertical' }}
+            style={{ width: '100%', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: '13px', lineHeight: 1.6, boxSizing: 'border-box', resize: 'vertical' }}
           />
 
           {error && (
-            <div style={{ marginTop: '8px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(255,68,102,0.06)', border: '1px solid rgba(255,68,102,0.2)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: 'var(--accent-red)' }}>
+            <div style={{ marginTop: '8px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(229,83,75,0.06)', border: '1px solid rgba(229,83,75,0.2)', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-red)' }}>
               {error}
             </div>
           )}
 
           <button
             onClick={handleRun} disabled={loading}
-            style={{ marginTop: '10px', width: '100%', padding: '13px', borderRadius: '10px', border: 'none', background: loading ? 'rgba(0,212,255,0.07)' : 'rgba(0,212,255,0.13)', color: 'var(--accent-cyan)', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', transition: 'all 0.15s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
-            onMouseEnter={e => !loading && (e.currentTarget.style.background = 'rgba(0,212,255,0.2)')}
-            onMouseLeave={e => !loading && (e.currentTarget.style.background = 'rgba(0,212,255,0.13)')}
+            style={{ marginTop: '10px', width: '100%', padding: '13px', borderRadius: '10px', border: 'none', background: loading ? 'rgba(143,179,217,0.07)' : 'rgba(143,179,217,0.13)', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', transition: 'all 0.15s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
+            onMouseEnter={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.2)')}
+            onMouseLeave={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.13)')}
           >
             {loading
-              ? <><svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(0,212,255,0.2)" strokeWidth="2"/><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent-cyan)" strokeWidth="2" strokeLinecap="round"/></svg>Running full pipeline...</>
+              ? <><svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent-cyan)" strokeWidth="2" strokeLinecap="round"/></svg>Running full pipeline...</>
               : 'Run Playground'}
           </button>
         </div>
@@ -557,8 +557,8 @@ export default function PlaygroundPage() {
             {/* Signal metrics bar */}
             {(result.agreement_score > 0 || result.entropy_score > 0 || result.jury_confidence > 0) && (
               <div style={{ display: 'flex', gap: '10px', animation: 'kpiIn 0.4s ease both' }}>
-                <MetricPill label="AGREEMENT" value={`${(result.agreement_score * 100).toFixed(0)}%`} color={result.agreement_score > 0.6 ? '#00ff88' : result.agreement_score > 0.4 ? '#ffaa00' : '#ff4466'} />
-                <MetricPill label="ENTROPY"   value={result.entropy_score.toFixed(2)} color={result.entropy_score < 0.4 ? '#00ff88' : result.entropy_score < 0.6 ? '#ffaa00' : '#ff4466'} />
+                <MetricPill label="AGREEMENT" value={`${(result.agreement_score * 100).toFixed(0)}%`} color={result.agreement_score > 0.6 ? '#4fb286' : result.agreement_score > 0.4 ? '#d9b44a' : '#e5534b'} />
+                <MetricPill label="ENTROPY"   value={result.entropy_score.toFixed(2)} color={result.entropy_score < 0.4 ? '#4fb286' : result.entropy_score < 0.6 ? '#d9b44a' : '#e5534b'} />
                 {result.jury_confidence > 0 && <MetricPill label="JURY CONF" value={`${(result.jury_confidence * 100).toFixed(0)}%`} color="var(--accent-cyan)" />}
               </div>
             )}
@@ -590,7 +590,7 @@ export default function PlaygroundPage() {
             {/* What this means */}
             {statusCfg && (
               <div style={{ padding: '14px 18px', borderRadius: '10px', background: statusCfg.bg, border: `1px solid ${statusCfg.border}`, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.7, animation: 'kpiIn 0.4s ease 0.1s both', opacity: 0 }}>
-                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{fieStatus}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{fieStatus}</span>
                 {STATUS_EXPLAINER[fieStatus]}
               </div>
             )}

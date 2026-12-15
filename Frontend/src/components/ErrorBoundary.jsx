@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component {
               margin: '16px auto 0', maxWidth: '760px', textAlign: 'left',
               whiteSpace: 'pre-wrap', wordBreak: 'break-word',
               fontFamily: 'monospace', fontSize: '12px', color: '#ff8095',
-              background: 'rgba(255,68,102,0.06)', border: '1px solid rgba(255,68,102,0.25)',
+              background: 'rgba(229,83,75,0.06)', border: '1px solid rgba(229,83,75,0.25)',
               borderRadius: '8px', padding: '14px 16px',
             }}>
               {String(this.state.error && (this.state.error.stack || this.state.error.message || this.state.error))}
