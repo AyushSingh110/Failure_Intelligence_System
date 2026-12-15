@@ -9,11 +9,11 @@ import { getSession } from '../lib/auth.js'
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1').replace(/\/$/, '')
 
 const ARCHETYPE_COLOR = {
-  STABLE:             '#00ff88',
-  HALLUCINATION_RISK: '#ff4466',
-  MODEL_BLIND_SPOT:   '#ff4466',
-  UNSTABLE_OUTPUT:    '#ffaa00',
-  LOW_CONFIDENCE:     '#ffaa00',
+  STABLE:             '#4fb286',
+  HALLUCINATION_RISK: '#e5534b',
+  MODEL_BLIND_SPOT:   '#e5534b',
+  UNSTABLE_OUTPUT:    '#d9b44a',
+  LOW_CONFIDENCE:     '#d9b44a',
 }
 
 function deriveArchetype(record) {
@@ -51,15 +51,15 @@ function StatCard({ label, value, sub, color, delay = 0 }) {
         pointerEvents: 'none',
       }}/>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '9px',
+        fontFamily: 'var(--font-mono)', fontSize: '9px',
         fontWeight: 700, letterSpacing: '0.14em',
         color: 'var(--text-muted)', marginBottom: '12px',
       }}>{label}</div>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '28px',
+        fontFamily: 'var(--font-mono)', fontSize: '28px',
         fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '7px',
       }}>{value}</div>
-      <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{sub}</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>{sub}</div>
     </div>
   )
 }
@@ -70,7 +70,7 @@ function ChartTooltip({ active, payload, label }) {
     <div style={{
       background: 'var(--bg-elevated)', border: '1px solid var(--border-bright)',
       borderRadius: '8px', padding: '10px 14px',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+      fontFamily: 'var(--font-mono)', fontSize: '11px',
       boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
     }}>
       <div style={{ color: 'var(--text-muted)', marginBottom: '7px', fontSize: '10px' }}>{label}</div>
@@ -87,7 +87,7 @@ function ChartTooltip({ active, payload, label }) {
 function SectionLabel({ children }) {
   return (
     <div style={{
-      fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+      fontFamily: 'var(--font-mono)', fontSize: '10px',
       fontWeight: 600, letterSpacing: '0.12em',
       color: 'var(--text-muted)', marginBottom: '16px',
     }}>{children}</div>
@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
   const confBuckets = Array.from({ length: 10 }, (_, i) => ({
     range: `${i * 10}–${(i + 1) * 10}%`,
     count: 0,
-    color: i < 3 ? '#ff4466' : i < 5 ? '#ffaa00' : i < 7 ? '#00d4ff' : '#00ff88',
+    color: i < 3 ? '#e5534b' : i < 5 ? '#d9b44a' : i < 7 ? '#8fb3d9' : '#4fb286',
   }))
   inferences.forEach(r => {
     const c = r.metrics?.confidence ?? r.metrics?.classifier_confidence ?? null
@@ -190,11 +190,11 @@ export default function AnalyticsPage() {
 
   // ── Entropy distribution buckets
   const entropyBuckets = [
-    { range: '0.0–0.2', count: 0, color: '#00ff88' },
-    { range: '0.2–0.4', count: 0, color: '#00d4ff' },
-    { range: '0.4–0.6', count: 0, color: '#ffaa00' },
+    { range: '0.0–0.2', count: 0, color: '#4fb286' },
+    { range: '0.2–0.4', count: 0, color: '#8fb3d9' },
+    { range: '0.4–0.6', count: 0, color: '#d9b44a' },
     { range: '0.6–0.8', count: 0, color: '#ff6600' },
-    { range: '0.8–1.0', count: 0, color: '#ff4466' },
+    { range: '0.8–1.0', count: 0, color: '#e5534b' },
   ]
   inferences.forEach(r => {
     const e = r.metrics?.entropy || 0
@@ -207,7 +207,7 @@ export default function AnalyticsPage() {
 
   if (loading) return (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', color: 'var(--text-muted)' }}>
+      fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)' }}>
       Loading analytics...
     </div>
   )
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
           <h1 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px', letterSpacing: '-0.02em' }}>
             Analytics
           </h1>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
             Failure patterns, model health, and usage breakdown
           </p>
         </div>
@@ -250,10 +250,10 @@ export default function AnalyticsPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: 'var(--text-muted)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
                     {usage.calls_used?.toLocaleString() || 0} / {usage.calls_limit?.toLocaleString() || 1000} calls
                   </span>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px',
                     color: (usage.calls_used / usage.calls_limit) > 0.8 ? 'var(--accent-red)' : 'var(--accent-green)' }}>
                     {Math.round((usage.calls_used / usage.calls_limit) * 100) || 0}%
                   </span>
@@ -269,8 +269,8 @@ export default function AnalyticsPage() {
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>PLAN</div>
-                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', fontWeight: 700,
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>PLAN</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700,
                   color: 'var(--accent-cyan)', textTransform: 'uppercase' }}>{usage.plan || 'free'}</div>
               </div>
             </div>
@@ -292,33 +292,33 @@ export default function AnalyticsPage() {
                 <AreaChart data={timeSeries} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gE" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#ff4466" stopOpacity={0.15}/>
-                      <stop offset="95%" stopColor="#ff4466" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#e5534b" stopOpacity={0.15}/>
+                      <stop offset="95%" stopColor="#e5534b" stopOpacity={0}/>
                     </linearGradient>
                     <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#00ff88" stopOpacity={0.12}/>
-                      <stop offset="95%" stopColor="#00ff88" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#4fb286" stopOpacity={0.12}/>
+                      <stop offset="95%" stopColor="#4fb286" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4"/>
-                  <XAxis dataKey="time" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} interval="preserveStartEnd"/>
-                  <YAxis domain={[0,1]} tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <XAxis dataKey="time" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} interval="preserveStartEnd"/>
+                  <YAxis domain={[0,1]} tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                   <Tooltip content={<ChartTooltip />}/>
-                  <Area type="monotone" dataKey="entropy"   stroke="#ff4466" strokeWidth={1.5} fill="url(#gE)" dot={false}/>
-                  <Area type="monotone" dataKey="agreement" stroke="#00ff88" strokeWidth={1.5} fill="url(#gA)" dot={false}/>
+                  <Area type="monotone" dataKey="entropy"   stroke="#e5534b" strokeWidth={1.5} fill="url(#gE)" dot={false}/>
+                  <Area type="monotone" dataKey="agreement" stroke="#4fb286" strokeWidth={1.5} fill="url(#gA)" dot={false}/>
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
               <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px' }}>
+                color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 No data yet
               </div>
             )}
             <div style={{ display: 'flex', gap: 16, marginTop: 10 }}>
-              {[['#ff4466','Entropy'],['#00ff88','Agreement']].map(([c,l]) => (
+              {[['#e5534b','Entropy'],['#4fb286','Agreement']].map(([c,l]) => (
                 <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 14, height: 2, background: c, borderRadius: 1 }}/>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: 'var(--text-muted)' }}>{l}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--text-muted)' }}>{l}</span>
                 </div>
               ))}
             </div>
@@ -334,8 +334,8 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={entropyBuckets} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" vertical={false}/>
-                <XAxis dataKey="range" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
-                <YAxis tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                <XAxis dataKey="range" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                <YAxis tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                 <Tooltip content={<ChartTooltip />}/>
                 <Bar dataKey="count" radius={[4,4,0,0]} animationDuration={1200}>
                   {entropyBuckets.map((e, i) => <Cell key={i} fill={e.color} opacity={0.85}/>)}
@@ -359,8 +359,8 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={archetypeData} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" horizontal={false}/>
-                  <XAxis type="number" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
-                  <YAxis type="category" dataKey="name" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} width={110}/>
+                  <XAxis type="number" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <YAxis type="category" dataKey="name" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} width={110}/>
                   <Tooltip content={<ChartTooltip />}/>
                   <Bar dataKey="count" radius={[0,4,4,0]} animationDuration={1200}>
                     {archetypeData.map((e,i) => <Cell key={i} fill={e.color} opacity={0.8}/>)}
@@ -369,7 +369,7 @@ export default function AnalyticsPage() {
               </ResponsiveContainer>
             ) : (
               <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px' }}>
+                color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 No data yet
               </div>
             )}
@@ -386,15 +386,15 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={modelData} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" horizontal={false}/>
-                  <XAxis type="number" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
-                  <YAxis type="category" dataKey="name" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} width={120}/>
+                  <XAxis type="number" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <YAxis type="category" dataKey="name" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} width={120}/>
                   <Tooltip content={<ChartTooltip />}/>
                   <Bar dataKey="count" fill="var(--accent-cyan)" opacity={0.75} radius={[0,4,4,0]} animationDuration={1200}/>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
               <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px' }}>
+                color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 No data yet
               </div>
             )}
@@ -421,12 +421,12 @@ export default function AnalyticsPage() {
                 return (
                   <div key={label} style={{
                     padding: '14px 16px', borderRadius: '10px',
-                    background: warn ? 'rgba(255,68,102,0.05)' : 'rgba(0,255,136,0.03)',
-                    border: `1px solid ${warn ? 'rgba(255,68,102,0.2)' : 'var(--border)'}`,
+                    background: warn ? 'rgba(229,83,75,0.05)' : 'rgba(79,178,134,0.03)',
+                    border: `1px solid ${warn ? 'rgba(229,83,75,0.2)' : 'var(--border)'}`,
                   }}>
-                    <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>{label}</div>
-                    <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '20px', fontWeight: 800, color, marginBottom: '4px' }}>{val.toFixed(3)}</div>
-                    <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: warn ? color : 'var(--text-muted)' }}>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>{label}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 800, color, marginBottom: '4px' }}>{val.toFixed(3)}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: warn ? color : 'var(--text-muted)' }}>
                       {warn ? '⚠ ABOVE THRESHOLD' : '✓ WITHIN RANGE'}
                     </div>
                   </div>
@@ -442,15 +442,15 @@ export default function AnalyticsPage() {
           {/* Confidence histogram */}
           <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.5s both' }}>
             <SectionLabel>DETECTION CONFIDENCE DISTRIBUTION</SectionLabel>
-            <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
               Histogram of classifier confidence across all flagged inferences. Low bars at high confidence may indicate under-triggering.
             </p>
             {confBuckets.some(b => b.count > 0) ? (
               <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={confBuckets} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                   <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" vertical={false}/>
-                  <XAxis dataKey="range" tick={{ fontFamily: 'JetBrains Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} angle={-20} textAnchor="end"/>
-                  <YAxis tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <XAxis dataKey="range" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} angle={-20} textAnchor="end"/>
+                  <YAxis tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                   <Tooltip content={<ChartTooltip />}/>
                   <Bar dataKey="count" radius={[4,4,0,0]} animationDuration={900}>
                     {confBuckets.map((b, i) => <Cell key={i} fill={b.color} opacity={0.85}/>)}
@@ -458,7 +458,7 @@ export default function AnalyticsPage() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px' }}>
+              <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 No confidence data yet
               </div>
             )}
@@ -467,31 +467,31 @@ export default function AnalyticsPage() {
           {/* Attack trend by day */}
           <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.55s both' }}>
             <SectionLabel>DAILY THREAT TREND — LAST 14 DAYS</SectionLabel>
-            <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
               Breakdown of adversarial attacks, high-risk outputs, and safe inferences per day.
             </p>
             {trendData.length > 0 ? (
               <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={trendData} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                   <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" vertical={false}/>
-                  <XAxis dataKey="day" tick={{ fontFamily: 'JetBrains Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
-                  <YAxis tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <XAxis dataKey="day" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                  <YAxis tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                   <Tooltip content={<ChartTooltip />}/>
-                  <Bar dataKey="attacks" stackId="a" fill="#ff4466" opacity={0.85} radius={[0,0,0,0]}/>
-                  <Bar dataKey="risk"    stackId="a" fill="#ffaa00" opacity={0.85} radius={[0,0,0,0]}/>
-                  <Bar dataKey="safe"   stackId="a" fill="#00ff88" opacity={0.6}  radius={[4,4,0,0]}/>
+                  <Bar dataKey="attacks" stackId="a" fill="#e5534b" opacity={0.85} radius={[0,0,0,0]}/>
+                  <Bar dataKey="risk"    stackId="a" fill="#d9b44a" opacity={0.85} radius={[0,0,0,0]}/>
+                  <Bar dataKey="safe"   stackId="a" fill="#4fb286" opacity={0.6}  radius={[4,4,0,0]}/>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px' }}>
+              <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 No data yet
               </div>
             )}
             <div style={{ display: 'flex', gap: 14, marginTop: 10 }}>
-              {[['#ff4466','Attacks'],['#ffaa00','High risk'],['#00ff88','Safe']].map(([c,l]) => (
+              {[['#e5534b','Attacks'],['#d9b44a','High risk'],['#4fb286','Safe']].map(([c,l]) => (
                 <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <div style={{ width: 10, height: 10, borderRadius: 2, background: c, opacity: 0.85 }}/>
-                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: 'var(--text-muted)' }}>{l}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-muted)' }}>{l}</span>
                 </div>
               ))}
             </div>
@@ -502,21 +502,21 @@ export default function AnalyticsPage() {
         {latencies.length > 0 && (
           <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.6s both' }}>
             <SectionLabel>PIPELINE LATENCY PERCENTILES</SectionLabel>
-            <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.6 }}>
               Computed from {latencies.length} inferences with latency data. Stage-level breakdown (preflight / shadow / jury) requires backend instrumentation.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
               {[
-                { label: 'P50 (MEDIAN)', val: latP50, color: '#00ff88' },
-                { label: 'P95',          val: latP95, color: '#ffaa00' },
-                { label: 'P99',          val: latP99, color: '#ff4466' },
+                { label: 'P50 (MEDIAN)', val: latP50, color: '#4fb286' },
+                { label: 'P95',          val: latP95, color: '#d9b44a' },
+                { label: 'P99',          val: latP99, color: '#e5534b' },
               ].map(({ label, val, color }) => (
                 <div key={label} style={{ padding: '16px 18px', borderRadius: '10px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border)', textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '10px' }}>{label}</div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '28px', fontWeight: 800, color, letterSpacing: '-0.03em', lineHeight: 1 }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '10px' }}>{label}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '28px', fontWeight: 800, color, letterSpacing: '-0.03em', lineHeight: 1 }}>
                     {val ? `${val.toFixed(0)}` : '—'}
                   </div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px' }}>ms</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px' }}>ms</div>
                 </div>
               ))}
             </div>
@@ -525,24 +525,24 @@ export default function AnalyticsPage() {
 
         {/* ── NEW: Low-confidence detections ───────────────────────── */}
         {suspectDetections.length > 0 && (
-          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid rgba(255,170,0,0.2)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.65s both' }}>
+          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid rgba(217,180,74,0.2)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.65s both' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px' }}>
               <SectionLabel>LOW-CONFIDENCE DETECTIONS</SectionLabel>
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', padding: '2px 8px', borderRadius: '4px', background: 'rgba(255,170,0,0.1)', color: '#ffaa00', border: '1px solid rgba(255,170,0,0.2)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', padding: '2px 8px', borderRadius: '4px', background: 'rgba(217,180,74,0.1)', color: '#d9b44a', border: '1px solid rgba(217,180,74,0.2)' }}>
                 confidence &lt; 65%
               </span>
             </div>
-            <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.6 }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.6 }}>
               Flagged prompts where the classifier was uncertain. These are the most likely false positives — review them to tune your pipeline.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '10px 1fr auto auto auto', gap: '10px', padding: '0 8px 8px', borderBottom: '1px solid var(--border)', marginBottom: '6px' }}>
               {['', 'PROMPT', 'CONF', 'ENTROPY', 'TIME'].map((h, i) => (
-                <div key={i} style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', color: 'var(--text-muted)', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left' }}>{h}</div>
+                <div key={i} style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left' }}>{h}</div>
               ))}
             </div>
             {suspectDetections.map((r, i) => {
               const conf = r._conf
-              const confColor = conf < 0.4 ? '#ff4466' : conf < 0.55 ? '#ffaa00' : '#6e90b0'
+              const confColor = conf < 0.4 ? '#e5534b' : conf < 0.55 ? '#d9b44a' : '#6e90b0'
               const entropy = r.metrics?.entropy || 0
               const time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''
               return (
@@ -552,20 +552,20 @@ export default function AnalyticsPage() {
                   background: i % 2 === 0 ? 'rgba(255,255,255,0.015)' : 'transparent',
                   transition: 'background 0.1s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,170,0,0.04)'}
+                onMouseEnter={e => e.currentTarget.style.background = 'rgba(217,180,74,0.04)'}
                 onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? 'rgba(255,255,255,0.015)' : 'transparent'}
                 >
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: confColor, marginTop: 5, boxShadow: `0 0 4px ${confColor}` }}/>
                   <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {(r.input_text || '').slice(0, 90)}
                   </div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', fontWeight: 700, color: confColor, textAlign: 'right' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: confColor, textAlign: 'right' }}>
                     {(conf * 100).toFixed(0)}%
                   </div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: entropy > 0.75 ? 'var(--accent-red)' : 'var(--text-muted)', textAlign: 'right' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: entropy > 0.75 ? 'var(--accent-red)' : 'var(--text-muted)', textAlign: 'right' }}>
                     {entropy.toFixed(3)}
                   </div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', textAlign: 'right' }}>{time}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', textAlign: 'right' }}>{time}</div>
                 </div>
               )
             })}

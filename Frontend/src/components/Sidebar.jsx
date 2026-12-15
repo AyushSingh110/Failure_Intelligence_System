@@ -132,7 +132,7 @@ function NavItem({ path, label, icon, shortcut }) {
         fontWeight: isActive ? 600 : 400,
         color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
         background: isActive ? 'rgba(255,255,255,0.05)' : 'transparent',
-        borderLeft: `2px solid ${isActive ? 'var(--accent-cyan)' : 'transparent'}`,
+        borderLeft: `2px solid ${isActive ? 'var(--text-primary)' : 'transparent'}`,
         transition: 'all 0.12s ease',
         position: 'relative',
       })}
@@ -157,6 +157,19 @@ function NavItem({ path, label, icon, shortcut }) {
   )
 }
 
+// The four bars are FIE's four verdict zones, from block to allow.
+export function FieGlyph({ size = 28 }) {
+  const zones = ['#e5534b', '#e8833a', '#d9b44a', '#4fb286']
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="none" stroke="var(--border-bright)" />
+      {zones.map((c, i) => (
+        <rect key={c} x={6 + i * 4.4} y={8 + (3 - i) * 1.5} width="2.6" height={12 - (3 - i) * 1.5} rx="1" fill={c} />
+      ))}
+    </svg>
+  )
+}
+
 export default function Sidebar() {
   const navigate  = useNavigate()
   const session   = getSession()
@@ -176,23 +189,16 @@ export default function Sidebar() {
           0%,100% { opacity: 1; transform: scale(1); }
           50% { opacity: 0.4; transform: scale(0.75); }
         }
-        @keyframes logo-glow {
-          0%,100% { box-shadow: 0 0 0 0 rgba(0,212,255,0); }
-          50%      { box-shadow: 0 0 12px 2px rgba(0,212,255,0.18); }
-        }
         @keyframes sidebar-in {
           from { opacity: 0; transform: translateX(-8px); }
           to   { opacity: 1; transform: translateX(0); }
         }
         .sidebar-nav-group-label {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
-          font-weight: 700;
-          letter-spacing: 0.18em;
+          font-size: 12px;
+          font-weight: 500;
           color: var(--text-muted);
-          text-transform: uppercase;
           padding: 0 12px;
-          margin: 14px 0 4px;
+          margin: 16px 0 4px;
         }
         .sidebar-nav-group-label:first-child { margin-top: 0; }
         .nav-item-link { transition: all 0.15s cubic-bezier(0.16,1,0.3,1) !important; }
@@ -214,37 +220,25 @@ export default function Sidebar() {
 
         {/* ── Logo ───────────────────────────────────────────────── */}
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-            <div style={{
-              width: '30px', height: '30px', borderRadius: '7px', flexShrink: 0,
-              background: 'linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05))',
-              border: '1px solid rgba(0,212,255,0.25)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: '9px', fontWeight: 800,
-              color: 'var(--accent-cyan)', letterSpacing: '0.04em',
-              animation: 'logo-glow 4s ease-in-out infinite',
-            }}>FIE</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <FieGlyph />
             <div>
               <div style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: '12px', fontWeight: 600,
-                color: 'var(--text-primary)', lineHeight: 1.2,
-              }}>FIE Platform</div>
-              <div style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px',
-              }}>v3.0.0</div>
+                fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 600,
+                color: 'var(--text-primary)', lineHeight: 1.1,
+              }}>FIE</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                Failure Intelligence Engine
+              </div>
             </div>
           </div>
-
         </div>
 
         {/* ── Home link ──────────────────────────────────────────── */}
         <div style={{ padding: '10px 16px 6px' }}>
           <Link to="/" style={{
             display: 'inline-flex', alignItems: 'center', gap: '5px',
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: 'var(--font-mono)',
             fontSize: '10px', color: 'var(--text-muted)',
             textDecoration: 'none', transition: 'color .15s',
           }}
@@ -282,10 +276,10 @@ export default function Sidebar() {
           }}>
             <div style={{
               width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
-              background: 'linear-gradient(135deg, #00d4ff 0%, #00ff88 100%)',
+              background: 'var(--bg-elevated)', border: '1px solid var(--border-bright)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: '10px', fontWeight: 800, color: '#07111c',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)',
             }}>{initials}</div>
             <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
               <div style={{
@@ -293,7 +287,7 @@ export default function Sidebar() {
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{name}</div>
               <div style={{
-                fontFamily: 'JetBrains Mono, monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: '10px', color: 'var(--text-muted)',
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{session?.plan || 'free'}</div>
@@ -312,7 +306,7 @@ export default function Sidebar() {
               transition: 'all 0.12s ease', textAlign: 'left',
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.background = 'rgba(255,68,102,0.07)'
+              e.currentTarget.style.background = 'rgba(229,83,75,0.07)'
               e.currentTarget.style.color = 'var(--accent-red)'
             }}
             onMouseLeave={e => {

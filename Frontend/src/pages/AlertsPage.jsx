@@ -3,13 +3,13 @@ import { useTrend, useInferences, computeKPIs } from '../hooks/useData.js'
 
 function EMACard({ label, value, threshold, higherIsBad = true, delay }) {
   const isWarning = higherIsBad ? value > threshold : value < threshold
-  const color = isWarning ? '#ff4466' : '#00ff88'
+  const color = isWarning ? '#e5534b' : '#4fb286'
 
   return (
     <div style={{
       padding: '18px 20px', borderRadius: '12px',
       background: 'var(--bg-card)',
-      border: `1px solid ${isWarning ? 'rgba(255,68,102,0.25)' : 'var(--border)'}`,
+      border: `1px solid ${isWarning ? 'rgba(229,83,75,0.25)' : 'var(--border)'}`,
       borderTop: `2px solid ${color}`,
       animation: `kpiIn 0.5s ease ${delay}ms both`,
       position: 'relative', overflow: 'hidden',
@@ -20,18 +20,18 @@ function EMACard({ label, value, threshold, higherIsBad = true, delay }) {
         pointerEvents: 'none',
       }}/>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '9px',
+        fontFamily: 'var(--font-mono)', fontSize: '9px',
         fontWeight: 600, letterSpacing: '0.14em', color: 'var(--text-muted)',
         marginBottom: '10px',
       }}>{label}</div>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '24px',
+        fontFamily: 'var(--font-mono)', fontSize: '24px',
         fontWeight: 800, color, lineHeight: 1, marginBottom: '6px',
       }}>
         {typeof value === 'number' ? value.toFixed(3) : value}
       </div>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+        fontFamily: 'var(--font-mono)', fontSize: '10px',
         color: isWarning ? color : 'var(--text-muted)',
         display: 'flex', alignItems: 'center', gap: '4px',
       }}>
@@ -68,7 +68,7 @@ function AlertExplanation({ human }) {
             border: '1px solid var(--border)',
           }}>
             <div style={{
-              fontFamily: 'JetBrains Mono, monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '9px',
               fontWeight: 600,
               letterSpacing: '0.12em',
@@ -88,16 +88,16 @@ function AlertExplanation({ human }) {
         <span style={{
           padding: '4px 8px',
           borderRadius: '999px',
-          border: '1px solid rgba(0,212,255,0.18)',
-          background: 'rgba(0,212,255,0.08)',
-          fontFamily: 'JetBrains Mono, monospace',
+          border: '1px solid rgba(143,179,217,0.18)',
+          background: 'rgba(143,179,217,0.08)',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           color: 'var(--accent-cyan)',
         }}>
           severity: {human.severity}
         </span>
         <span style={{
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px',
           color: 'var(--text-muted)',
         }}>
@@ -120,14 +120,14 @@ function AlertRow({ record, delay }) {
       })
     : ''
   const archetype = record.explanation_external?.final_label || record.archetype || 'STABLE'
-  const archColor = entropy > 0.75 ? '#ff4466' : '#ffaa00'
+  const archColor = entropy > 0.75 ? '#e5534b' : '#d9b44a'
   const human = record.human_explanation
 
   return (
     <div style={{
       borderRadius: '12px',
-      background: 'rgba(255,68,102,0.04)',
-      border: '1px solid rgba(255,68,102,0.15)',
+      background: 'rgba(229,83,75,0.04)',
+      border: '1px solid rgba(229,83,75,0.15)',
       marginBottom: '8px',
       animation: `kpiIn 0.35s ease ${delay}ms both`,
       overflow: 'hidden',
@@ -140,28 +140,28 @@ function AlertRow({ record, delay }) {
           cursor: human ? 'pointer' : 'default',
         }}
         onClick={() => human && setOpen((value) => !value)}
-        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,68,102,0.08)' }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(229,83,75,0.08)' }}
         onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
       >
-        <div style={{ width: '7px', height: '7px', borderRadius: '50%', flexShrink: 0, background: '#ff4466', boxShadow: '0 0 6px #ff4466' }}/>
+        <div style={{ width: '7px', height: '7px', borderRadius: '50%', flexShrink: 0, background: '#e5534b', boxShadow: '0 0 6px #e5534b' }}/>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: '13px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {(record.input_text || 'No prompt').slice(0, 90)}
           </div>
-          <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
             {record.model_name} · {record.request_id}
           </div>
         </div>
         <span style={{
           padding: '2px 8px', borderRadius: '4px',
-          fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600,
+          fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
           background: `${archColor}18`, color: archColor, border: `1px solid ${archColor}30`,
           whiteSpace: 'nowrap',
         }}>{archetype.replace(/_/g, ' ')}</span>
-        <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: '#ff4466', minWidth: '40px', textAlign: 'right' }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#e5534b', minWidth: '40px', textAlign: 'right' }}>
           {entropy.toFixed(3)}
         </div>
-        <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)', minWidth: '90px', textAlign: 'right' }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', minWidth: '90px', textAlign: 'right' }}>
           {time}
         </div>
         {human && (
@@ -193,10 +193,10 @@ export default function AlertsPage() {
 
   if (loading) {
     return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', color: 'var(--text-muted)' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="rgba(0,212,255,0.2)" strokeWidth="2"/>
+            <circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/>
             <path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent-cyan)" strokeWidth="2" strokeLinecap="round"/>
           </svg>
           Loading alerts...
@@ -225,22 +225,22 @@ export default function AlertsPage() {
 
         <div style={{
           padding: '14px 18px', borderRadius: '12px', marginBottom: '24px',
-          background: isDegrading ? 'rgba(255,68,102,0.07)' : 'rgba(0,255,136,0.05)',
-          border: `1px solid ${isDegrading ? 'rgba(255,68,102,0.3)' : 'rgba(0,255,136,0.2)'}`,
-          borderLeft: `4px solid ${isDegrading ? '#ff4466' : '#00ff88'}`,
+          background: isDegrading ? 'rgba(229,83,75,0.07)' : 'rgba(79,178,134,0.05)',
+          border: `1px solid ${isDegrading ? 'rgba(229,83,75,0.3)' : 'rgba(79,178,134,0.2)'}`,
+          borderLeft: `4px solid ${isDegrading ? '#e5534b' : '#4fb286'}`,
           display: 'flex', alignItems: 'center', gap: '12px',
           animation: 'kpiIn 0.5s ease 0.05s both', opacity: 0,
         }}>
           <div style={{
             width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0,
-            background: isDegrading ? '#ff4466' : '#00ff88',
-            boxShadow: `0 0 8px ${isDegrading ? '#ff4466' : '#00ff88'}`,
+            background: isDegrading ? '#e5534b' : '#4fb286',
+            boxShadow: `0 0 8px ${isDegrading ? '#e5534b' : '#4fb286'}`,
             animation: isDegrading ? 'pulse 1.5s ease-in-out infinite' : 'none',
           }}/>
           <div>
             <div style={{
-              fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', fontWeight: 700,
-              color: isDegrading ? '#ff4466' : '#00ff88', marginBottom: '2px',
+              fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700,
+              color: isDegrading ? '#e5534b' : '#4fb286', marginBottom: '2px',
             }}>
               {isDegrading ? 'WARNING: DEGRADATION DETECTED' : 'OK: ALL SYSTEMS HEALTHY'}
             </div>
@@ -254,7 +254,7 @@ export default function AlertsPage() {
         </div>
 
         <div style={{
-          fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600,
+          fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
           letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '12px',
           animation: 'kpiIn 0.5s ease 0.1s both', opacity: 0,
         }}>EMA HEALTH METRICS</div>
@@ -285,8 +285,8 @@ export default function AlertsPage() {
               display: 'flex', alignItems: 'center', gap: '12px',
             }}>
               <div>
-                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
-                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>{value}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>{value}</div>
               </div>
             </div>
           ))}
@@ -297,12 +297,12 @@ export default function AlertsPage() {
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             marginBottom: '12px',
           }}>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 600, letterSpacing: '0.14em', color: 'var(--text-muted)' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.14em', color: 'var(--text-muted)' }}>
               HIGH-RISK INFERENCE FEED
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ff4466', animation: 'pulse 1.5s ease-in-out infinite' }}/>
-              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--text-muted)' }}>
+              <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#e5534b', animation: 'pulse 1.5s ease-in-out infinite' }}/>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
                 {highRiskFeed.length} high-risk
               </span>
             </div>
@@ -312,7 +312,7 @@ export default function AlertsPage() {
             <div style={{
               padding: '40px', textAlign: 'center', borderRadius: '12px',
               border: '1px dashed var(--border)',
-              fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', color: 'var(--text-muted)',
+              fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)',
             }}>
               <div style={{ fontSize: '28px', marginBottom: '10px', opacity: 0.3 }}>✓</div>
               No high-risk inferences detected. System is healthy.

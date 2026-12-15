@@ -29,14 +29,14 @@ function Counter({ to, suffix = '', decimals = 0, duration = 1100 }) {
 
 // ── Archetype helpers ─────────────────────────────────────────────────────────
 const ARCHETYPE_COLOR = {
-  STABLE:                    '#00ff88',
-  HALLUCINATION_RISK:        '#ff4466',
-  MODEL_BLIND_SPOT:          '#ff4466',
-  OVERCONFIDENT_FAILURE:     '#ff4466',
-  ADVERSARIAL_PROMPT:        '#ff4466',
-  UNSTABLE_OUTPUT:           '#ffaa00',
-  LOW_CONFIDENCE:            '#ffaa00',
-  TEMPORAL_KNOWLEDGE_CUTOFF: '#ffaa00',
+  STABLE:                    '#4fb286',
+  HALLUCINATION_RISK:        '#e5534b',
+  MODEL_BLIND_SPOT:          '#e5534b',
+  OVERCONFIDENT_FAILURE:     '#e5534b',
+  ADVERSARIAL_PROMPT:        '#e5534b',
+  UNSTABLE_OUTPUT:           '#d9b44a',
+  LOW_CONFIDENCE:            '#d9b44a',
+  TEMPORAL_KNOWLEDGE_CUTOFF: '#d9b44a',
 }
 
 function deriveArchetype(record) {
@@ -57,7 +57,7 @@ function Badge({ label, color, dim }) {
   return (
     <span style={{
       padding: '2px 7px', borderRadius: '4px',
-      fontFamily: 'JetBrains Mono, monospace',
+      fontFamily: 'var(--font-mono)',
       fontSize: '10px', fontWeight: 700,
       background: `${color}${dim || '14'}`,
       color,
@@ -103,19 +103,11 @@ function KPICard({ label, value, suffix = '', decimals = 0, sub, color, delay = 
         background: color,
         opacity: 0.8,
       }}/>
-      {/* Subtle color wash */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '64px',
-        background: `linear-gradient(180deg, ${color}0c 0%, transparent 100%)`,
-        pointerEvents: 'none',
-      }}/>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
         <div style={{
-          fontFamily: 'JetBrains Mono, monospace',
-          fontSize: '9px', fontWeight: 700,
-          letterSpacing: '0.14em',
-          color: 'var(--text-muted)',
+          fontSize: '13px', fontWeight: 500,
+          color: 'var(--text-secondary)',
         }}>{label}</div>
         {icon && (
           <div style={{ color: `${color}70`, flexShrink: 0 }}>{icon}</div>
@@ -124,7 +116,7 @@ function KPICard({ label, value, suffix = '', decimals = 0, sub, color, delay = 
 
       <div style={{
         fontSize: '28px', fontWeight: 800,
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'var(--font-mono)',
         color: 'var(--text-primary)',
         letterSpacing: '-0.03em',
         lineHeight: 1,
@@ -135,7 +127,7 @@ function KPICard({ label, value, suffix = '', decimals = 0, sub, color, delay = 
 
       <div style={{
         fontSize: '11px', color: 'var(--text-muted)',
-        fontFamily: 'JetBrains Mono, monospace',
+        fontFamily: 'var(--font-mono)',
       }}>{sub}</div>
     </div>
   )
@@ -149,7 +141,7 @@ function ChartTooltip({ active, payload, label }) {
       background: 'var(--bg-elevated)',
       border: '1px solid var(--border-bright)',
       borderRadius: '8px', padding: '10px 14px',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+      fontFamily: 'var(--font-mono)', fontSize: '11px',
       boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
     }}>
       <div style={{ color: 'var(--text-muted)', marginBottom: '7px', fontSize: '10px' }}>{label}</div>
@@ -185,11 +177,10 @@ function Panel({ children, style, animDelay = 0 }) {
 function PanelHeader({ label, right }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-      <div style={{
-        fontFamily: 'JetBrains Mono, monospace',
-        fontSize: '10px', fontWeight: 700,
-        letterSpacing: '0.12em', color: 'var(--text-muted)',
-      }}>{label}</div>
+      <h2 style={{
+        fontSize: '15px', fontWeight: 600,
+        color: 'var(--text-primary)',
+      }}>{label}</h2>
       {right}
     </div>
   )
@@ -200,9 +191,9 @@ function FilterTab({ label, active, count, onClick }) {
   return (
     <button onClick={onClick} style={{
       padding: '4px 10px', borderRadius: '5px',
-      border: active ? '1px solid rgba(0,212,255,0.25)' : '1px solid transparent',
-      background: active ? 'rgba(0,212,255,0.07)' : 'transparent',
-      fontFamily: 'JetBrains Mono, monospace',
+      border: active ? '1px solid rgba(143,179,217,0.25)' : '1px solid transparent',
+      background: active ? 'rgba(143,179,217,0.07)' : 'transparent',
+      fontFamily: 'var(--font-mono)',
       fontSize: '11px', fontWeight: active ? 700 : 400,
       color: active ? 'var(--accent-cyan)' : 'var(--text-muted)',
       cursor: 'pointer',
@@ -215,7 +206,7 @@ function FilterTab({ label, active, count, onClick }) {
       {label}
       {count !== undefined && (
         <span style={{
-          background: active ? 'rgba(0,212,255,0.12)' : 'rgba(255,255,255,0.04)',
+          background: active ? 'rgba(143,179,217,0.12)' : 'rgba(255,255,255,0.04)',
           color: active ? 'var(--accent-cyan)' : 'var(--text-muted)',
           borderRadius: '3px', padding: '0 4px', fontSize: '10px', lineHeight: '16px',
         }}>{count}</span>
@@ -248,11 +239,11 @@ function InferenceRow({ record, delay }) {
       padding: '9px 12px',
       borderRadius: '7px',
       background: isAttack
-        ? 'rgba(255,68,102,0.04)'
-        : isRisk ? 'rgba(255,170,0,0.03)' : 'transparent',
+        ? 'rgba(229,83,75,0.04)'
+        : isRisk ? 'rgba(217,180,74,0.03)' : 'transparent',
       border: `1px solid ${isAttack
-        ? 'rgba(255,68,102,0.15)'
-        : isRisk ? 'rgba(255,170,0,0.12)' : 'transparent'}`,
+        ? 'rgba(229,83,75,0.15)'
+        : isRisk ? 'rgba(217,180,74,0.12)' : 'transparent'}`,
       marginBottom: '3px',
       animation: `slideRow 0.3s ease ${delay}ms both`,
       transition: 'background 0.12s ease, border-color 0.12s ease',
@@ -260,13 +251,13 @@ function InferenceRow({ record, delay }) {
     }}
     onMouseEnter={e => {
       e.currentTarget.style.background = isAttack
-        ? 'rgba(255,68,102,0.07)'
-        : isRisk ? 'rgba(255,170,0,0.05)' : 'rgba(255,255,255,0.02)'
+        ? 'rgba(229,83,75,0.07)'
+        : isRisk ? 'rgba(217,180,74,0.05)' : 'rgba(255,255,255,0.02)'
     }}
     onMouseLeave={e => {
       e.currentTarget.style.background = isAttack
-        ? 'rgba(255,68,102,0.04)'
-        : isRisk ? 'rgba(255,170,0,0.03)' : 'transparent'
+        ? 'rgba(229,83,75,0.04)'
+        : isRisk ? 'rgba(217,180,74,0.03)' : 'transparent'
     }}
     >
       <div style={{
@@ -284,7 +275,7 @@ function InferenceRow({ record, delay }) {
           {prompt.slice(0, 80) || '(no prompt)'}
         </div>
         <div style={{
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px',
         }}>{model}</div>
       </div>
@@ -295,7 +286,7 @@ function InferenceRow({ record, delay }) {
       </div>
 
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', fontWeight: 600,
+        fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600,
         color: entropy > 0.75 ? 'var(--accent-red)'
           : entropy > 0.4 ? 'var(--accent-amber)'
           : 'var(--accent-green)',
@@ -304,13 +295,13 @@ function InferenceRow({ record, delay }) {
 
       {confidence !== undefined ? (
         <div style={{
-          fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+          fontFamily: 'var(--font-mono)', fontSize: '10px',
           color: 'var(--text-muted)', minWidth: '32px', textAlign: 'right',
         }}>{(confidence * 100).toFixed(0)}%</div>
       ) : <div />}
 
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+        fontFamily: 'var(--font-mono)', fontSize: '10px',
         color: 'var(--text-muted)', minWidth: '42px', textAlign: 'right',
       }}>{time}</div>
     </div>
@@ -322,8 +313,8 @@ function HealthBar({ label, pct, color }) {
   return (
     <div style={{ marginBottom: '11px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>{label}</span>
-        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color, fontWeight: 700 }}>{pct}%</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>{label}</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color, fontWeight: 700 }}>{pct}%</span>
       </div>
       <div style={{ height: '3px', borderRadius: '2px', background: 'rgba(255,255,255,0.04)' }}>
         <div style={{
@@ -462,17 +453,17 @@ export default function DashboardPage() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-            <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
               Overview
             </h1>
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: '5px',
               padding: '2px 8px', borderRadius: '4px',
-              fontFamily: 'JetBrains Mono, monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '10px', fontWeight: 700,
-              background: drifting ? 'rgba(255,68,102,0.1)' : 'rgba(0,255,136,0.08)',
+              background: drifting ? 'rgba(229,83,75,0.1)' : 'rgba(79,178,134,0.08)',
               color: statusColor,
-              border: `1px solid ${drifting ? 'rgba(255,68,102,0.2)' : 'rgba(0,255,136,0.16)'}`,
+              border: `1px solid ${drifting ? 'rgba(229,83,75,0.2)' : 'rgba(79,178,134,0.16)'}`,
               letterSpacing: '0.06em',
             }}>
               <span style={{
@@ -484,7 +475,7 @@ export default function DashboardPage() {
               {statusLabel}
             </span>
           </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
             Real-time LLM monitoring · auto-refreshes every 10s
             {lastSeenStr && ` · last event ${lastSeenStr}`}
           </p>
@@ -497,11 +488,11 @@ export default function DashboardPage() {
               padding: '6px 11px', borderRadius: '7px',
               border: '1px solid var(--border)', background: 'var(--bg-card)',
               cursor: exporting ? 'not-allowed' : 'pointer',
-              fontFamily: 'JetBrains Mono, monospace',
+              fontFamily: 'var(--font-mono)',
               fontSize: '11px', color: 'var(--text-muted)',
               transition: 'all 0.12s ease', opacity: exporting ? 0.5 : 1,
             }}
-            onMouseEnter={e => { if (!exporting) { e.currentTarget.style.borderColor = 'rgba(0,255,136,0.3)'; e.currentTarget.style.color = 'var(--accent-green)' }}}
+            onMouseEnter={e => { if (!exporting) { e.currentTarget.style.borderColor = 'rgba(79,178,134,0.3)'; e.currentTarget.style.color = 'var(--accent-green)' }}}
             onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-muted)' }}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -514,11 +505,11 @@ export default function DashboardPage() {
             display: 'flex', alignItems: 'center', gap: '5px',
             padding: '6px 11px', borderRadius: '7px',
             border: '1px solid var(--border)', background: 'var(--bg-card)',
-            cursor: 'pointer', fontFamily: 'JetBrains Mono, monospace',
+            cursor: 'pointer', fontFamily: 'var(--font-mono)',
             fontSize: '11px', color: 'var(--text-muted)',
             transition: 'all 0.12s ease',
           }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,212,255,0.3)'; e.currentTarget.style.color = 'var(--accent-cyan)' }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(143,179,217,0.3)'; e.currentTarget.style.color = 'var(--accent-cyan)' }}
           onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-muted)' }}
           >
             <svg style={{ animation: refreshing ? 'spin 0.6s linear' : 'none' }}
@@ -535,8 +526,8 @@ export default function DashboardPage() {
       {drifting && (
         <div style={{
           padding: '10px 14px', borderRadius: '8px',
-          background: 'rgba(255,68,102,0.05)',
-          border: '1px solid rgba(255,68,102,0.2)',
+          background: 'rgba(229,83,75,0.05)',
+          border: '1px solid rgba(229,83,75,0.2)',
           borderLeft: '3px solid var(--accent-red)',
           marginBottom: '18px',
           display: 'flex', alignItems: 'center', gap: '12px',
@@ -547,7 +538,7 @@ export default function DashboardPage() {
             <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
           <div>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'var(--accent-red)', fontWeight: 700 }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-red)', fontWeight: 700 }}>
               DEGRADATION DETECTED
             </span>
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginLeft: '10px' }}>
@@ -560,18 +551,18 @@ export default function DashboardPage() {
       {/* ── KPI row 1 ─────────────────────────────────────────────── */}
       <div className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '10px', marginBottom: '10px' }}>
         <KPICard
-          label="TOTAL INFERENCES" value={kpis.total} sub="all time"
+          label="Total inferences" value={kpis.total} sub="all time"
           color="var(--accent-cyan)" delay={0}
           icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>}
         />
         <KPICard
-          label="HIGH RISK" value={kpis.highRisk}
+          label="High risk" value={kpis.highRisk}
           sub={`${kpis.riskPct}% of total`}
           color={kpis.riskPct > 30 ? 'var(--accent-red)' : 'var(--accent-amber)'} delay={60}
           icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>}
         />
         <KPICard
-          label="ATTACKS BLOCKED" value={kpis.attacks}
+          label="Attacks blocked" value={kpis.attacks}
           sub={kpis.attacks > 0 ? 'adversarial blocked' : 'none detected'}
           color={kpis.attacks > 0 ? 'var(--accent-red)' : 'var(--accent-green)'} delay={120}
           icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>}
@@ -581,18 +572,18 @@ export default function DashboardPage() {
       {/* ── KPI row 2 ─────────────────────────────────────────────── */}
       <div className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '10px', marginBottom: '22px' }}>
         <KPICard
-          label="AVG ENTROPY" value={kpis.avgEntropy} decimals={3}
+          label="Average entropy" value={kpis.avgEntropy} decimals={3}
           sub={kpis.avgEntropy > 0.75 ? 'above threshold' : 'within range'}
           color={kpis.avgEntropy > 0.75 ? 'var(--accent-red)' : 'var(--accent-cyan)'} delay={180}
         />
         <KPICard
-          label="AVG AGREEMENT" value={kpis.avgAgreement} decimals={3}
+          label="Average agreement" value={kpis.avgAgreement} decimals={3}
           sub={kpis.avgAgreement < 0.5 ? 'low jury agreement' : 'shadow jury stable'}
           color={kpis.avgAgreement < 0.5 ? 'var(--accent-amber)' : 'var(--accent-green)'} delay={240}
         />
         <KPICard
-          label="CORRECTIONS ISSUED" value={kpis.fixApplied}
-          sub={kpis.fixApplied > 0 ? 'auto-fix applied' : 'no corrections yet'}
+          label="Correction proposals" value={kpis.fixApplied}
+          sub={kpis.fixApplied > 0 ? 'reported, never applied' : 'none proposed'}
           color={kpis.fixApplied > 0 ? 'var(--accent-cyan)' : 'var(--text-muted)'} delay={300}
         />
       </div>
@@ -603,13 +594,13 @@ export default function DashboardPage() {
         {/* Signal time series */}
         <Panel animDelay={300}>
           <PanelHeader
-            label="SIGNAL TIME SERIES"
+            label="Signals over time"
             right={
               <div style={{ display: 'flex', gap: '12px' }}>
-                {[['#ff4466', 'Entropy'], ['#00ff88', 'Agreement']].map(([c, l]) => (
+                {[['#e5534b', 'Entropy'], ['#4fb286', 'Agreement']].map(([c, l]) => (
                   <div key={l} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <div style={{ width: '12px', height: '2px', background: c, borderRadius: '1px' }}/>
-                    <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>{l}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>{l}</span>
                   </div>
                 ))}
               </div>
@@ -620,20 +611,20 @@ export default function DashboardPage() {
               <AreaChart data={timeSeries} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gE" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff4466" stopOpacity={0.18}/>
-                    <stop offset="100%" stopColor="#ff4466" stopOpacity={0}/>
+                    <stop offset="0%" stopColor="#e5534b" stopOpacity={0.18}/>
+                    <stop offset="100%" stopColor="#e5534b" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#00ff88" stopOpacity={0.14}/>
-                    <stop offset="100%" stopColor="#00ff88" stopOpacity={0}/>
+                    <stop offset="0%" stopColor="#4fb286" stopOpacity={0.14}/>
+                    <stop offset="100%" stopColor="#4fb286" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="rgba(255,255,255,0.025)" strokeDasharray="3 6"/>
-                <XAxis dataKey="time" tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} interval="preserveStartEnd"/>
-                <YAxis domain={[0,1]} tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                <XAxis dataKey="time" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} interval="preserveStartEnd"/>
+                <YAxis domain={[0,1]} tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                 <Tooltip content={<ChartTooltip />}/>
-                <Area type="monotone" dataKey="entropy"   stroke="#ff4466" strokeWidth={1.5} fill="url(#gE)" dot={false}/>
-                <Area type="monotone" dataKey="agreement" stroke="#00ff88" strokeWidth={1.5} fill="url(#gA)" dot={false}/>
+                <Area type="monotone" dataKey="entropy"   stroke="#e5534b" strokeWidth={1.5} fill="url(#gE)" dot={false}/>
+                <Area type="monotone" dataKey="agreement" stroke="#4fb286" strokeWidth={1.5} fill="url(#gA)" dot={false}/>
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -643,13 +634,13 @@ export default function DashboardPage() {
 
         {/* Failure archetypes */}
         <Panel animDelay={360}>
-          <PanelHeader label="FAILURE ARCHETYPES" />
+          <PanelHeader label="Failure archetypes" />
           {archetypeData.length > 0 ? (
             <ResponsiveContainer width="100%" height={160}>
               <BarChart data={archetypeData} margin={{ top: 4, right: 4, left: -24, bottom: 24 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.025)" strokeDasharray="3 6" vertical={false}/>
-                <XAxis dataKey="name" tick={{ fontFamily: 'JetBrains Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} angle={-25} textAnchor="end"/>
-                <YAxis tick={{ fontFamily: 'JetBrains Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
+                <XAxis dataKey="name" tick={{ fontFamily: 'IBM Plex Mono', fontSize: 8, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} angle={-25} textAnchor="end"/>
+                <YAxis tick={{ fontFamily: 'IBM Plex Mono', fontSize: 9, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false}/>
                 <Tooltip content={<ChartTooltip />}/>
                 <Bar dataKey="count" radius={[3,3,0,0]} animationDuration={1000}>
                   {archetypeData.map((e, i) => (
@@ -666,14 +657,14 @@ export default function DashboardPage() {
         {/* Model health */}
         <Panel animDelay={420}>
           <PanelHeader
-            label="MODEL HEALTH"
+            label="Model health"
             right={
               <span style={{
-                fontFamily: 'JetBrains Mono, monospace', fontSize: '9px', fontWeight: 700,
+                fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 700,
                 color: statusColor, letterSpacing: '0.08em',
-                background: `${drifting ? 'rgba(255,68,102' : 'rgba(0,255,136'}, 0.1)`,
+                background: `${drifting ? 'rgba(229,83,75' : 'rgba(79,178,134'}, 0.1)`,
                 padding: '2px 7px', borderRadius: '3px',
-                border: `1px solid ${drifting ? 'rgba(255,68,102,0.2)' : 'rgba(0,255,136,0.2)'}`,
+                border: `1px solid ${drifting ? 'rgba(229,83,75,0.2)' : 'rgba(79,178,134,0.2)'}`,
               }}>{statusLabel}</span>
             }
           />
@@ -684,8 +675,8 @@ export default function DashboardPage() {
           {drifting && (
             <div style={{
               marginTop: '12px', padding: '8px 10px', borderRadius: '6px',
-              background: 'rgba(255,68,102,0.06)', border: '1px solid rgba(255,68,102,0.18)',
-              fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--accent-red)',
+              background: 'rgba(229,83,75,0.06)', border: '1px solid rgba(229,83,75,0.18)',
+              fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--accent-red)',
             }}>
               velocity {trend?.degradation_velocity?.toFixed(4)} · EMA degrading
             </div>
@@ -693,7 +684,7 @@ export default function DashboardPage() {
           {trend?.current_score != null && (
             <div style={{
               marginTop: '12px', display: 'flex', justifyContent: 'space-between',
-              fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+              fontFamily: 'var(--font-mono)', fontSize: '10px',
               color: 'var(--text-muted)', paddingTop: '10px', borderTop: '1px solid var(--border)',
             }}>
               <span>EMA score</span>
@@ -717,7 +708,7 @@ export default function DashboardPage() {
               background: 'var(--accent-green)',
               animation: 'pulse-dot 2s ease-in-out infinite',
             }}/>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'var(--text-muted)' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>
               {filtered.length} {filter === 'all' ? 'total' : 'matched'}
             </span>
           </div>
@@ -734,7 +725,7 @@ export default function DashboardPage() {
           }}>
             {['', 'PROMPT · MODEL', 'ARCHETYPE', 'ENTROPY', 'CONF', 'TIME'].map((h, i) => (
               <div key={i} style={{
-                fontFamily: 'JetBrains Mono, monospace', fontSize: '9px',
+                fontFamily: 'var(--font-mono)', fontSize: '9px',
                 color: 'var(--text-muted)', letterSpacing: '0.1em',
                 textAlign: i > 2 ? 'right' : 'left',
               }}>{h}</div>
@@ -756,14 +747,14 @@ function EmptyChart() {
   return (
     <div style={{
       height: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+      color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px',
     }}>No data yet</div>
   )
 }
 
 function EmptyFeed({ filter }) {
   if (filter !== 'all') return (
-    <div style={{ padding: '32px 16px', textAlign: 'center', fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color: 'var(--text-muted)' }}>
+    <div style={{ padding: '32px 16px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
       No {filter === 'risk' ? 'high-risk' : 'attack'} inferences in the current window
     </div>
   )
@@ -771,7 +762,7 @@ function EmptyFeed({ filter }) {
     <div style={{ padding: '40px 16px', textAlign: 'center' }}>
       <div style={{
         width: '40px', height: '40px', borderRadius: '10px',
-        background: 'rgba(0,212,255,0.05)', border: '1px solid rgba(0,212,255,0.12)',
+        background: 'rgba(143,179,217,0.05)', border: '1px solid rgba(143,179,217,0.12)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         margin: '0 auto 14px',
       }}>
@@ -779,7 +770,7 @@ function EmptyFeed({ filter }) {
           <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
         </svg>
       </div>
-      <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', color: 'var(--text-primary)', fontWeight: 600, marginBottom: '6px' }}>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-primary)', fontWeight: 600, marginBottom: '6px' }}>
         Awaiting first inference
       </div>
       <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
@@ -787,8 +778,8 @@ function EmptyFeed({ filter }) {
       </div>
       <div style={{
         display: 'inline-block', padding: '9px 14px', borderRadius: '7px',
-        background: 'rgba(0,212,255,0.04)', border: '1px solid rgba(0,212,255,0.12)',
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+        background: 'rgba(143,179,217,0.04)', border: '1px solid rgba(143,179,217,0.12)',
+        fontFamily: 'var(--font-mono)', fontSize: '11px',
         color: 'var(--accent-cyan)', textAlign: 'left', lineHeight: 1.9,
       }}>
         <span style={{ color: 'var(--text-muted)' }}>$</span> pip install fie-sdk<br/>

@@ -140,6 +140,8 @@ docs/media/*
 !docs/media/fie-overview.jpg
 !docs/media/fie-explainer.mp4
 !docs/media/fie-explainer.jpg
+# Website and dashboard screenshots shown in the README
+!docs/media/ui-*.png
 # Project banner shown at the top of the README
 !docs/assets/
 docs/assets/*

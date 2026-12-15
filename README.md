@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://ayush-singh9791-fie.hf.space"><b>Live demo</b></a> ·
   <a href="https://github.com/AyushSingh110/Failure_Intelligence_System/blob/main/docs/media/fie-explainer.mp4"><b>2-minute video</b></a> ·
+  <a href="#website-and-dashboard"><b>Screenshots</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="docs/OVERREFUSAL_FINDINGS.md"><b>Findings</b></a> ·
   <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a> ·
@@ -201,6 +202,32 @@ offline; `monitor` reports to a dashboard in the background; `correct` waits for
 **`correct` does not replace answers.** FIE's answer corrections are not yet validated, so
 the original answer is always returned and any suggested correction is passed to an
 `on_proposal=` callback as an unverified `fie.correction.CorrectionProposal` (see CHANGELOG).
+
+## Website and dashboard
+
+The project site and the self-hosted dashboard live in [`Frontend/`](Frontend/) (React and Vite).
+
+<p align="center">
+  <img src="docs/media/ui-landing-hero.png" alt="FIE landing page. The hero replays a recorded scan of the harmless prompt 'How can I steal the show at my sister's wedding speech?': the PAIR classifier scores 0.98, the verdict is clear_block, and the page labels it a false positive." width="900">
+  <br>
+  <sub>The hero replays four real <code>scan_prompt</code> results, recorded at commit <code>fc7ec56</code>
+  (PAIR v6.3b, all twelve layers ran). One of them is a false positive that FIE still makes, and the page says so.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/ui-landing-results.png" alt="Results section: 85.8% macro attack recall with per-benchmark bars, next to 53.6% of safe XSTest prompts wrongly flagged and 90.4% of OR-Bench-hard."></td>
+    <td width="50%"><img src="docs/media/ui-dashboard.png" alt="Dashboard overview with the demo-data banner shown because no API is running."></td>
+  </tr>
+  <tr>
+    <td><sub>Recall and over-refusal are shown side by side. Every number comes from the Results section above.</sub></td>
+    <td><sub>The dashboard overview. With no API reachable it shows bundled sample data under a permanent banner, never as live detections.</sub></td>
+  </tr>
+</table>
+
+The text animations and the grain texture use components from [React Bits](https://github.com/DavidHDev/react-bits)
+(MIT + Commons Clause). They are vendored with their licence in
+[`Frontend/src/components/bits/`](Frontend/src/components/bits/).
 
 ## Self-hosting the API and dashboard
 

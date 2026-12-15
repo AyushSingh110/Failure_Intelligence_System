@@ -14,9 +14,9 @@ function CopyButton({ text }) {
   return (
     <button onClick={handle} style={{
       padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border)',
-      background: copied ? 'rgba(0,255,136,0.1)' : 'var(--bg-hover)',
+      background: copied ? 'rgba(79,178,134,0.1)' : 'var(--bg-hover)',
       color: copied ? 'var(--accent-green)' : 'var(--text-muted)',
-      fontFamily: 'JetBrains Mono, monospace', fontSize: '11px',
+      fontFamily: 'var(--font-mono)', fontSize: '11px',
       cursor: 'pointer', transition: 'all 0.15s ease', flexShrink: 0,
     }}>
       {copied ? '✓ Copied' : 'Copy'}
@@ -28,7 +28,7 @@ function Section({ title, children }) {
   return (
     <div style={{ marginBottom: '32px' }}>
       <div style={{
-        fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+        fontFamily: 'var(--font-mono)', fontSize: '10px',
         fontWeight: 600, letterSpacing: '0.15em', color: 'var(--text-muted)',
         marginBottom: '12px', textTransform: 'uppercase',
       }}>{title}</div>
@@ -52,7 +52,7 @@ function Row({ label, value, action, mono = false, last = false }) {
         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '3px' }}>{label}</div>
         <div style={{
           fontSize: '13px', color: 'var(--text-primary)',
-          fontFamily: mono ? 'JetBrains Mono, monospace' : 'inherit',
+          fontFamily: mono ? 'var(--font-mono)' : 'inherit',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>{value}</div>
       </div>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
                 width: '44px', height: '44px', borderRadius: '50%', flexShrink: 0,
                 background: 'linear-gradient(135deg, var(--accent-cyan), var(--accent-green))',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontFamily: 'JetBrains Mono, monospace', fontSize: '14px', fontWeight: 700, color: '#0d1117',
+                fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 700, color: '#0d1117',
               }}>{initials}</div>
               <div>
                 <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>{name}</div>
@@ -152,7 +152,7 @@ export default function SettingsPage() {
               <div style={{ marginLeft: 'auto' }}>
                 <span style={{
                   padding: '3px 10px', borderRadius: '20px',
-                  fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', fontWeight: 700,
+                  fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700,
                   background: isAdmin ? 'rgba(248,81,73,0.12)' : 'rgba(88,166,255,0.1)',
                   color: isAdmin ? 'var(--accent-red)' : 'var(--accent-cyan)',
                   border: `1px solid ${isAdmin ? 'rgba(248,81,73,0.25)' : 'rgba(88,166,255,0.2)'}`,
@@ -173,7 +173,7 @@ export default function SettingsPage() {
                   onClick={() => setShowKey(k => !k)}
                   style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontFamily: 'JetBrains Mono, monospace', fontSize: '10px',
+                    fontFamily: 'var(--font-mono)', fontSize: '10px',
                     color: 'var(--text-muted)', padding: '2px 6px',
                     transition: 'color 0.15s',
                   }}
@@ -187,7 +187,7 @@ export default function SettingsPage() {
                 background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)',
               }}>
                 <div style={{
-                  flex: 1, fontFamily: 'JetBrains Mono, monospace',
+                  flex: 1, fontFamily: 'var(--font-mono)',
                   fontSize: '13px', color: 'var(--accent-green)',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   letterSpacing: showKey ? '0' : '0.12em',
@@ -195,12 +195,12 @@ export default function SettingsPage() {
                 <CopyButton text={apiKey} />
               </div>
               {regenDone && (
-                <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--accent-green)', fontFamily: 'JetBrains Mono, monospace' }}>
+                <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--accent-green)', fontFamily: 'var(--font-mono)' }}>
                   ✓ New key generated — update your @monitor decorator
                 </div>
               )}
               {error && (
-                <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--accent-red)', fontFamily: 'JetBrains Mono, monospace' }}>
+                <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--accent-red)', fontFamily: 'var(--font-mono)' }}>
                   {error}
                 </div>
               )}
@@ -218,7 +218,7 @@ export default function SettingsPage() {
                     padding: '8px 16px', borderRadius: '8px',
                     border: '1px solid var(--border)',
                     background: 'transparent', color: 'var(--text-secondary)',
-                    fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                    fontFamily: 'var(--font-mono)', fontSize: '12px',
                     cursor: 'pointer', transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-bright)'; e.currentTarget.style.color = 'var(--text-primary)' }}
@@ -229,10 +229,10 @@ export default function SettingsPage() {
               ) : (
                 <div style={{
                   padding: '12px 14px', borderRadius: '8px',
-                  border: '1px solid rgba(255,170,0,0.3)',
-                  background: 'rgba(255,170,0,0.05)',
+                  border: '1px solid rgba(217,180,74,0.3)',
+                  background: 'rgba(217,180,74,0.05)',
                 }}>
-                  <div style={{ fontSize: '12px', color: 'var(--accent-amber)', fontFamily: 'JetBrains Mono, monospace', marginBottom: '10px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '12px', color: 'var(--accent-amber)', fontFamily: 'var(--font-mono)', marginBottom: '10px', fontWeight: 600 }}>
                     This will invalidate your current key. Are you sure?
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
@@ -242,9 +242,9 @@ export default function SettingsPage() {
                       style={{
                         display: 'flex', alignItems: 'center', gap: '6px',
                         padding: '7px 14px', borderRadius: '7px',
-                        border: '1px solid rgba(255,68,102,0.4)',
-                        background: 'rgba(255,68,102,0.08)', color: 'var(--accent-red)',
-                        fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                        border: '1px solid rgba(229,83,75,0.4)',
+                        background: 'rgba(229,83,75,0.08)', color: 'var(--accent-red)',
+                        fontFamily: 'var(--font-mono)', fontSize: '12px',
                         cursor: regen ? 'not-allowed' : 'pointer',
                         opacity: regen ? 0.6 : 1, transition: 'all 0.15s ease',
                       }}
@@ -263,7 +263,7 @@ export default function SettingsPage() {
                         padding: '7px 14px', borderRadius: '7px',
                         border: '1px solid var(--border)',
                         background: 'transparent', color: 'var(--text-muted)',
-                        fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                        fontFamily: 'var(--font-mono)', fontSize: '12px',
                         cursor: 'pointer', transition: 'all 0.15s ease',
                       }}
                     >
@@ -286,7 +286,7 @@ export default function SettingsPage() {
                 padding: '10px 14px', borderRadius: '8px',
                 background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)',
               }}>
-                <code style={{ flex: 1, fontFamily: 'JetBrains Mono, monospace', fontSize: '13px', color: 'var(--accent-cyan)' }}>
+                <code style={{ flex: 1, fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--accent-cyan)' }}>
                   pip install fie-sdk
                 </code>
                 <CopyButton text="pip install fie-sdk" />
@@ -298,7 +298,7 @@ export default function SettingsPage() {
                 <pre style={{
                   margin: 0, padding: '14px', borderRadius: '8px',
                   background: 'rgba(0,0,0,0.35)', border: '1px solid var(--border)',
-                  fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                  fontFamily: 'var(--font-mono)', fontSize: '12px',
                   lineHeight: 1.7, overflowX: 'auto', color: 'var(--text-secondary)',
                 }}>
 {`from fie import monitor
@@ -332,7 +332,7 @@ def call_your_llm(prompt: str) -> str:
                 borderLeft: `3px solid ${color}`,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <code style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '12px', color }}>{`mode="${mode}"`}</code>
+                  <code style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color }}>{`mode="${mode}"`}</code>
                   <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>— {title}</span>
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{desc}</div>
@@ -349,13 +349,13 @@ def call_your_llm(prompt: str) -> str:
                 onClick={handleLogout}
                 style={{
                   padding: '8px 16px', borderRadius: '8px',
-                  border: '1px solid rgba(255,68,102,0.3)',
-                  background: 'rgba(255,68,102,0.06)', color: 'var(--accent-red)',
-                  fontFamily: 'JetBrains Mono, monospace', fontSize: '12px',
+                  border: '1px solid rgba(229,83,75,0.3)',
+                  background: 'rgba(229,83,75,0.06)', color: 'var(--accent-red)',
+                  fontFamily: 'var(--font-mono)', fontSize: '12px',
                   cursor: 'pointer', transition: 'all 0.15s ease',
                 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,68,102,0.12)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,68,102,0.06)'}
+                onMouseEnter={e => e.currentTarget.style.background = 'rgba(229,83,75,0.12)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'rgba(229,83,75,0.06)'}
               >
                 Sign out
               </button>
