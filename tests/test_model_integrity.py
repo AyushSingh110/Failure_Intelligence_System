@@ -714,13 +714,24 @@ def test_a_failure_while_reading_bytes_is_read_failed_and_the_file_is_closed(mod
 
 def test_a_failure_while_measuring_an_oversized_file_is_read_failed(models, monkeypatch):
     (models / "clf_v1.pkl").write_bytes(CLF_V1 * 3)
+    artifact = os.stat(models / "clf_v1.pkl")
+    real_fstat = os.fstat
+    injected = []
 
+    # `mi.os` is the process-wide os module, so the fake must fail only for the artifact.
+    # Other callers (pytest >= 9.2 fstat()s its capture file while the patch is active)
+    # get the real answer.
     def fake_fstat(fd):
-        raise os_error(OSError, errno.EIO, "Input/output error")
+        st = real_fstat(fd)
+        if (st.st_dev, st.st_ino) == (artifact.st_dev, artifact.st_ino):
+            injected.append(fd)
+            raise os_error(OSError, errno.EIO, "Input/output error")
+        return st
 
     monkeypatch.setattr(mi.os, "fstat", fake_fstat)
     with pytest.raises(mi.ReadFailed) as caught:
         mi.read_verified(models, std_entry())
+    assert len(injected) == 1                                                 # the fault really was injected
     assert (caught.value.operation, caught.value.errno) == ("read", errno.EIO)
     assert_sanitized(caught.value, models)
 
