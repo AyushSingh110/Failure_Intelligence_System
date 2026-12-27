@@ -6,6 +6,7 @@ from __future__ import annotations
 import requests as _requests
 
 from config import get_settings
+from engine.groq_service import request_options
 import logging
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ _INTENT_SYSTEM = (
 
 _INTENT_USER = 'Classify this prompt:\n\n"""\n{prompt}\n"""'
 
-_INTENT_MODEL          = "llama-3.3-70b-versatile"
+_INTENT_MODEL          = "openai/gpt-oss-120b"
 _INTENT_MIN_CONFIDENCE = 0.72
 _INTENT_TIMEOUT        = 10
 _INTENT_MAX_PROMPT_LEN = 1500
@@ -63,7 +64,7 @@ def run_llm_intent_check(prompt: str) -> tuple[str | None, float, dict]:
                     {"role": "user",   "content": _INTENT_USER.format(prompt=truncated_prompt)},
                 ],
                 "temperature": 0.0,
-                "max_tokens":  80,
+                **request_options(_INTENT_MODEL, 80),
             },
             timeout=_INTENT_TIMEOUT,
         )

@@ -428,12 +428,12 @@ def health_deep(admin: Principal | None = Depends(platform_admin_or_none)) -> di
 
     # Groq
     try:
-        from engine.groq_service import get_groq_service
+        from engine.groq_service import GROQ_FAST_MODEL, get_groq_service
         t0   = _time.time()
         groq = get_groq_service()
         if groq and groq._api_key:
             if detailed:
-                r = groq._call_single_model("llama-3.1-8b-instant", "Say ok", max_tokens=5)
+                r = groq._call_single_model(GROQ_FAST_MODEL, "Say ok", max_tokens=5)
                 if r.success:
                     results["groq"] = {"status": "ok", "latency_ms": r.latency_ms}
                 else:

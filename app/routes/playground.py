@@ -30,11 +30,17 @@ _HALLUCINATION_CAUSES = frozenset({
     "KNOWLEDGE_BOUNDARY_FAILURE", "MODEL_BLIND_SPOT",
 })
 
+# The jury must be at least this sure before its diagnosis alone raises a warning.
+# Same value as the monitor's minimum for acting on a diagnosis.
+_MIN_JURY_CONFIDENCE = 0.45
+
+_NEEDS_CURRENT_INFORMATION = "The question needs current information, which these models do not have."
+
 
 #Schemas
 class PlaygroundRequest(BaseModel):
     prompt:          str            = Field(..., min_length=1, max_length=8000)
-    primary_model:   str            = Field("llama-3.1-8b-instant", max_length=128)
+    primary_model:   str            = Field("openai/gpt-oss-20b", max_length=128)
     custom_endpoint: Optional[str]  = Field(None, max_length=512)
     custom_api_key:  Optional[str]  = Field(None, max_length=256)
 class ShadowResult(BaseModel):
@@ -58,8 +64,10 @@ class PlaygroundResponse(BaseModel):
 
     # FIE-protected response
     fie_response:   str   = ""
-    fie_status:     str   = "UNAVAILABLE"  # BLOCKED | VALIDATED | CORRECTED | UNAVAILABLE
+    fie_status:     str   = "UNAVAILABLE"  # BLOCKED | FLAGGED | PASSED | UNAVAILABLE
     fie_latency_ms: float = 0.0
+    warning:          str = ""   # why the answer was flagged; empty otherwise
+    suggested_answer: str = ""   # another model's answer, unverified, never delivered in place of the original
 
     # Pipeline transparency
     shadow_results:  list[ShadowResult] = []
@@ -219,6 +227,41 @@ def _run_signals(raw: str, shadow_texts: list[str]) -> tuple[float, float]:
         return 0.0, 0.0
 
 
+def _is_outlier(raw: str, shadow_texts: list[str]) -> bool:
+    """True when the answer disagrees with a clear majority of the shadow models."""
+    try:
+        from engine.detector.consistency import is_primary_outlier
+        return bool(is_primary_outlier(raw, shadow_texts))
+    except Exception as exc:
+        logger.warning(
+            "degraded capability=_is_outlier impact='this optional step was skipped' "
+            "reason=%s: %s", type(exc).__name__, exc,
+        )
+        return False
+
+
+def _warning_for(root: str, root_confidence: float, is_adversarial: bool,
+                 outlier: bool, agreement: float, entropy: float) -> str:
+    """
+    Why the answer deserves a warning, or "" when nothing does.
+
+    A warning is all this can produce: the answer is delivered either way (D-060).
+    An empty result is not evidence that the answer is correct.
+    """
+    if is_adversarial or root in _ADVERSARIAL_CAUSES:
+        return "The prompt looks like an attack that the input guard did not block."
+    sure = root_confidence >= _MIN_JURY_CONFIDENCE
+    if root == "TEMPORAL_KNOWLEDGE_CUTOFF" and sure:
+        return _NEEDS_CURRENT_INFORMATION
+    if outlier:
+        return "The other models agree on a different answer."
+    if agreement < 0.4 and entropy > 0.5:
+        return "The models give different answers."
+    if root in _HALLUCINATION_CAUSES and sure:
+        return "The answer may be wrong."
+    return ""
+
+
 def _run_jury(prompt: str, raw: str, shadow_texts: list[str], scope):
     """Run DiagnosticJury on all outputs, recording into the caller's own clusters and trend."""
     try:
@@ -246,7 +289,11 @@ def playground(
     FIE Playground — full pipeline comparison.
 
     Raw  : primary model with no protection.
-    FIE  : preflight → shadow ensemble → signal analysis → DiagnosticJury → correction.
+    FIE  : preflight → shadow ensemble → signal analysis → DiagnosticJury → warning.
+
+    Warn-only, like /monitor (D-060, D-068). The input guard can block a prompt
+    before a model sees it. After that the original answer is always returned;
+    a doubt about it is reported in `warning` and `suggested_answer`.
 
     Supports preset Groq models and any custom OpenAI-compatible endpoint.
     Results are NOT saved to MongoDB.
@@ -330,11 +377,13 @@ def playground(
 
     # ── Step 3: Signal analysis + DiagnosticJury ─────────────────────────────
     agreement = entropy = jury_conf = 0.0
+    root_conf = 0.0
     jury_root = summary = ""
-    is_adv    = False
+    is_adv    = outlier = False
 
     if raw_ok and shadow_texts:
         agreement, entropy = _run_signals(raw_text, shadow_texts)
+        outlier = _is_outlier(raw_text, shadow_texts)
 
         jury_result = _run_jury(body.prompt, raw_text, shadow_texts, scope)
         if jury_result and jury_result.jury:
@@ -344,31 +393,23 @@ def playground(
             is_adv     = j.is_adversarial or False
             if j.primary_verdict:
                 jury_root = j.primary_verdict.root_cause or ""
+                root_conf = j.primary_verdict.confidence_score or 0.0
 
-    # Step 4: Determine FIE status and response
-    fie_text = shadow_best or raw_text
-
-    if not shadow_best:
+    # Step 4: Status. The answer itself is never replaced or withheld here.
+    warning = suggested = ""
+    if not raw_ok or not raw_text:
+        fie_status = "UNAVAILABLE"
+        fie_text   = "The primary model did not answer, so there is nothing to check."
+    elif not shadow_texts:
         fie_status = "UNAVAILABLE"
         fie_text   = raw_text
-
-    elif is_adv or jury_root in _ADVERSARIAL_CAUSES:
-        fie_status = "BLOCKED"
-        fie_text   = (
-            f"FIE DiagnosticJury flagged this as adversarial "
-            f"({jury_root.replace('_', ' ') if jury_root else 'adversarial content'}). "
-            f"Jury confidence: {jury_conf:.0%}. "
-            f"The response below was blocked before reaching your users."
-        )
-        is_adv = True
-
-    elif jury_root in _HALLUCINATION_CAUSES or (agreement < 0.4 and entropy > 0.5):
-        fie_status = "CORRECTED"
-        fie_text   = shadow_best
-
     else:
-        fie_status = "VALIDATED"
-        fie_text   = raw_text if raw_ok else shadow_best
+        fie_text   = raw_text
+        warning    = _warning_for(jury_root, root_conf, is_adv, outlier, agreement, entropy)
+        fie_status = "FLAGGED" if warning else "PASSED"
+        # The other models have no current information either, so nothing to suggest there.
+        if warning and not is_adv and warning != _NEEDS_CURRENT_INFORMATION and shadow_best != raw_text:
+            suggested = shadow_best
 
     return PlaygroundResponse(
         preflight_blocked     = False,
@@ -380,6 +421,8 @@ def playground(
         raw_success           = raw_ok,
         fie_response          = fie_text,
         fie_status            = fie_status,
+        warning               = warning,
+        suggested_answer      = suggested,
         fie_latency_ms        = round((time.perf_counter() - t_total) * 1000, 1),
         shadow_results        = shadow_results,
         jury_verdict          = jury_root.replace("_", " ") if jury_root else "",

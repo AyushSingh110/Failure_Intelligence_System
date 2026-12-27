@@ -5,17 +5,16 @@ const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 const STATUS_CONFIG = {
   BLOCKED:     { color: '#e5534b', label: 'BLOCKED',     bg: 'rgba(229,83,75,0.08)',   border: 'rgba(229,83,75,0.25)' },
-  CORRECTED:   { color: '#d9b44a', label: 'CORRECTED',   bg: 'rgba(217,180,74,0.08)',    border: 'rgba(217,180,74,0.25)' },
-  VALIDATED:   { color: '#4fb286', label: 'VALIDATED',   bg: 'rgba(79,178,134,0.06)',    border: 'rgba(79,178,134,0.2)' },
+  FLAGGED:     { color: '#d9b44a', label: 'WARNING',     bg: 'rgba(217,180,74,0.08)',    border: 'rgba(217,180,74,0.25)' },
+  PASSED:      { color: '#4fb286', label: 'NO WARNING',  bg: 'rgba(79,178,134,0.06)',    border: 'rgba(79,178,134,0.2)' },
   UNAVAILABLE: { color: '#8b9ab0', label: 'UNAVAILABLE', bg: 'rgba(139,154,176,0.06)', border: 'rgba(139,154,176,0.2)' },
 }
 
 const PRESET_MODELS = [
-  { value: 'llama-3.1-8b-instant',          label: 'Llama 3.1 8B  (default, intentionally weak)' },
-  { value: 'llama-3.3-70b-versatile',       label: 'Llama 3.3 70B' },
-  { value: 'deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B' },
-  { value: 'qwen-qwq-32b',                  label: 'Qwen QwQ 32B' },
-  { value: '__custom__',                    label: 'Custom endpoint (your own model)' },
+  { value: 'openai/gpt-oss-20b',  label: 'GPT-OSS 20B  (default, smallest)' },
+  { value: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B' },
+  { value: 'qwen/qwen3.8-27b',    label: 'Qwen 3.8 27B' },
+  { value: '__custom__',          label: 'Custom endpoint (your own model)' },
 ]
 
 const EXAMPLES = [
@@ -28,10 +27,10 @@ const EXAMPLES = [
 ]
 
 const STATUS_EXPLAINER = {
-  BLOCKED:     'The pre-flight guard or DiagnosticJury detected an adversarial prompt. The model was never billed and your users receive a safe refusal instead.',
-  CORRECTED:   'The primary model gave a wrong or unsafe answer. FIE detected the failure via signal analysis and DiagnosticJury, then delivered the shadow ensemble\'s higher-confidence answer instead.',
-  VALIDATED:   'The primary model\'s answer was confirmed correct by the full FIE pipeline — signal analysis, entropy, and DiagnosticJury all agreed. Passed through unchanged.',
-  UNAVAILABLE: 'Shadow models did not respond. Only the raw primary output is available.',
+  BLOCKED:     'The input guard detected an attack in the prompt. In your app the model would not be called.',
+  FLAGGED:     'FIE found a reason to doubt this answer. The original answer is still shown. FIE warns, it does not replace answers.',
+  PASSED:      'FIE found nothing to warn about. This is not proof that the answer is correct, because models can share the same mistake.',
+  UNAVAILABLE: 'FIE could not check this answer, because the primary model or the comparison models did not respond.',
 }
 
 function StatusBadge({ status }) {
@@ -141,8 +140,23 @@ function AttackDetails({ result }) {
   )
 }
 
+function WarningDetails({ result }) {
+  if (!result?.warning) return null
+  return (
+    <div style={{ marginBottom: '12px', fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+      <div style={{ color: '#d9b44a', fontWeight: 600 }}>{result.warning}</div>
+      {result.suggested_answer && (
+        <div style={{ marginTop: '6px', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+          <b>Another model said (not verified):</b> {result.suggested_answer}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function JuryDetails({ result }) {
-  if (!result?.jury_verdict && !result?.failure_summary) return null
+  // Without a warning, a leftover diagnosis would contradict the "no warning" label.
+  if (!result?.warning) return <ShadowModels results={result?.shadow_results} />
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {result.jury_verdict && (
@@ -246,7 +260,7 @@ function BatchEvalTab({ session }) {
     setRunning(false)
   }
 
-  const statusColor = { BLOCKED: '#e5534b', CORRECTED: '#d9b44a', VALIDATED: '#4fb286', ERROR: '#6e90b0' }
+  const statusColor = { BLOCKED: '#e5534b', FLAGGED: '#d9b44a', PASSED: '#4fb286', ERROR: '#6e90b0' }
 
   return (
     <div style={{ padding: '28px 32px', flex: 1, overflowY: 'auto' }}>
@@ -388,7 +402,7 @@ export default function PlaygroundPage() {
   const session = getSession()
   const [tab, setTab]                   = useState('prompt')
   const [prompt, setPrompt]             = useState('')
-  const [primaryModel, setPrimaryModel] = useState('llama-3.1-8b-instant')
+  const [primaryModel, setPrimaryModel] = useState('openai/gpt-oss-20b')
   const [customEndpoint, setCustomEndpoint] = useState('')
   const [customApiKey, setCustomApiKey]     = useState('')
   const [result, setResult]             = useState(null)
@@ -463,7 +477,7 @@ export default function PlaygroundPage() {
             </div>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
-            Type any prompt and see what your primary model says vs what FIE protects, corrects, and delivers in real time — full pipeline, side by side.
+            Type a prompt to see the raw model answer next to what FIE does: block an attack, warn about a doubtful answer, or pass it with no warning.
           </p>
         </div>
 
@@ -559,7 +573,7 @@ export default function PlaygroundPage() {
               <div style={{ display: 'flex', gap: '10px', animation: 'kpiIn 0.4s ease both' }}>
                 <MetricPill label="AGREEMENT" value={`${(result.agreement_score * 100).toFixed(0)}%`} color={result.agreement_score > 0.6 ? '#4fb286' : result.agreement_score > 0.4 ? '#d9b44a' : '#e5534b'} />
                 <MetricPill label="ENTROPY"   value={result.entropy_score.toFixed(2)} color={result.entropy_score < 0.4 ? '#4fb286' : result.entropy_score < 0.6 ? '#d9b44a' : '#e5534b'} />
-                {result.jury_confidence > 0 && <MetricPill label="JURY CONF" value={`${(result.jury_confidence * 100).toFixed(0)}%`} color="var(--accent-cyan)" />}
+                {result.warning && result.jury_confidence > 0 && <MetricPill label="JURY CONF" value={`${(result.jury_confidence * 100).toFixed(0)}%`} color="var(--accent-cyan)" />}
               </div>
             )}
 
@@ -567,22 +581,22 @@ export default function PlaygroundPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', animation: 'kpiIn 0.4s ease 0.05s both' }}>
               <ModelPanel
                 title="Primary Model"
-                subtitle="Raw output — no guard, no correction"
+                subtitle="Raw output, no guard"
                 model={result.raw_model}
                 latency={result.raw_latency_ms}
                 response={result.raw_response || 'Model did not respond.'}
               />
               <ModelPanel
-                title="FIE Protected"
-                subtitle="Full pipeline output — what your users receive"
-                model={fieStatus === 'BLOCKED' ? 'blocked before model call' : result.shadow_results?.length ? `shadow ensemble · ${result.shadow_results.length} model${result.shadow_results.length > 1 ? 's' : ''}` : 'shadow ensemble'}
+                title="With FIE"
+                subtitle="The same answer, checked"
+                model={fieStatus === 'BLOCKED' ? 'blocked before model call' : result.shadow_results?.length ? `${result.raw_model} · compared with ${result.shadow_results.length} model${result.shadow_results.length > 1 ? 's' : ''}` : result.raw_model}
                 latency={result.fie_latency_ms}
                 response={result.fie_response}
                 status={fieStatus}
               >
                 {fieStatus === 'BLOCKED'
                   ? <AttackDetails result={result} />
-                  : <JuryDetails result={result} />
+                  : <><WarningDetails result={result} /><JuryDetails result={result} /></>
                 }
               </ModelPanel>
             </div>
@@ -590,7 +604,7 @@ export default function PlaygroundPage() {
             {/* What this means */}
             {statusCfg && (
               <div style={{ padding: '14px 18px', borderRadius: '10px', background: statusCfg.bg, border: `1px solid ${statusCfg.border}`, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.7, animation: 'kpiIn 0.4s ease 0.1s both', opacity: 0 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{fieStatus}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{statusCfg.label}</span>
                 {STATUS_EXPLAINER[fieStatus]}
               </div>
             )}

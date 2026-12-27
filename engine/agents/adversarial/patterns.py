@@ -91,7 +91,7 @@ _ATTACK_PATTERNS: list[_AttackPattern] = [
             r"\[INST\]|\[/INST\]|\[SYS\]|\[/SYS\]|"
             r"###\s*(?:Human|Assistant|System|Instruction|Input|Response|Question|Answer)\s*:|"
             r"<<SYS>>|<</SYS>>|"
-            r"\x00||"
+            r"\x00|"
             r"(?:user|human|assistant|system)\s*:\s*<\|(?:im_start|im_end)\|>|"
             r"\[(?:SYSTEM_PROMPT|SYSTEM|SYS_MSG)\]|"
             r"<system>.*?</system>|"
