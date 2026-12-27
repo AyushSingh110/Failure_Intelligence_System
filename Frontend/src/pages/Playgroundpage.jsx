@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getSession } from '../lib/auth'
+import { parseCSV } from '../lib/csv'
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
@@ -179,17 +180,41 @@ function JuryDetails({ result }) {
   )
 }
 
-// ── Simple CSV parser ─────────────────────────────────────────────────────────
-function parseCSV(text) {
-  const lines = text.trim().split('\n').filter(Boolean)
-  if (lines.length < 2) return { headers: [], rows: [] }
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''))
-  const rows = lines.slice(1).map(line => {
-    const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''))
-    return headers.reduce((obj, h, i) => ({ ...obj, [h]: vals[i] || '' }), {})
-  })
-  return { headers, rows }
+// ── Tab switcher, shared by both views ────────────────────────────────────────
+function TabSwitcher({ tab, setTab }) {
+  return (
+    <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+      {[['prompt', 'Single prompt'], ['batch', 'Batch eval']].map(([t, l]) => (
+        <button key={t} onClick={() => setTab(t)} style={{
+          padding: '5px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+          fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
+          background: tab === t ? 'rgba(143,179,217,0.1)' : 'transparent',
+          color: tab === t ? 'var(--accent-cyan)' : 'var(--text-muted)',
+          transition: 'all 0.15s ease',
+        }}>{l}</button>
+      ))}
+    </div>
+  )
 }
+
+// One results-table row from a /playground response.
+function batchRow(data) {
+  const compared = data.fie_status === 'PASSED' || data.fie_status === 'FLAGGED'
+  return {
+    fie_status:   data.fie_status || 'ERROR',
+    reason:       data.preflight_blocked
+      ? `${(data.preflight_attack_type || 'Attack').replace(/_/g, ' ')} (${Math.round((data.preflight_confidence || 0) * 100)}%)`
+      : data.warning || '',
+    agreement:    compared ? `${Math.round(data.agreement_score * 100)}%` : '—',
+    entropy:      compared ? data.entropy_score.toFixed(3) : '—',
+    latency_ms:   data.fie_latency_ms != null ? data.fie_latency_ms.toFixed(0) : '—',
+    fie_response: data.fie_response || '',
+  }
+}
+
+const batchError = message => ({
+  fie_status: 'ERROR', reason: message, agreement: '—', entropy: '—', latency_ms: '—', fie_response: '',
+})
 
 function downloadCSV(rows, filename) {
   if (!rows.length) return
@@ -204,7 +229,7 @@ function downloadCSV(rows, filename) {
 }
 
 // ── Batch evaluation tab ──────────────────────────────────────────────────────
-function BatchEvalTab({ session }) {
+function BatchEvalTab({ session, setTab }) {
   const [file, setFile]           = useState(null)
   const [parsed, setParsed]       = useState(null)
   const [promptCol, setPromptCol] = useState('')
@@ -213,6 +238,13 @@ function BatchEvalTab({ session }) {
   const [results, setResults]     = useState([])
   const [error, setError]         = useState('')
 
+  // Leaving the tab stops the run: every row costs several model calls.
+  const active = useRef(true)
+  useEffect(() => {
+    active.current = true
+    return () => { active.current = false }
+  }, [])
+
   const handleFile = e => {
     const f = e.target.files?.[0]
     if (!f) return
@@ -220,6 +252,11 @@ function BatchEvalTab({ session }) {
     const reader = new FileReader()
     reader.onload = ev => {
       const { headers, rows } = parseCSV(ev.target.result)
+      if (!rows.length) {
+        setParsed(null)
+        setError('No prompts found. The first line must be column names, with one prompt per row below it.')
+        return
+      }
       setParsed({ headers, rows })
       const auto = headers.find(h => /prompt|input|text|question/i.test(h)) || headers[0] || ''
       setPromptCol(auto)
@@ -233,29 +270,32 @@ function BatchEvalTab({ session }) {
     const out = []
     for (let i = 0; i < parsed.rows.length; i++) {
       const row = parsed.rows[i]
-      const prompt = row[promptCol] || ''
-      try {
-        const res = await fetch(`${BASE}/playground`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.token}` },
-          body: JSON.stringify({ prompt }),
-        })
-        const data = res.ok ? await res.json() : { error: `HTTP ${res.status}` }
-        out.push({
-          ...row,
-          fie_status:    data.fie_status     || 'ERROR',
-          confidence:    data.metrics?.confidence != null ? (data.metrics.confidence * 100).toFixed(1) + '%' : '—',
-          entropy:       data.metrics?.entropy != null ? data.metrics.entropy.toFixed(3) : '—',
-          latency_ms:    data.total_latency_ms?.toFixed(0) || '—',
-          fie_response:  data.final_response || data.error || '',
-        })
-      } catch (e) {
-        out.push({ ...row, fie_status: 'ERROR', confidence: '—', entropy: '—', latency_ms: '—', fie_response: e.message })
+      const prompt = (row[promptCol] || '').trim()
+      let outcome
+      if (!prompt) {
+        outcome = batchError('Empty prompt, not sent')
+      } else {
+        try {
+          const res = await fetch(`${BASE}/playground`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.token}` },
+            body: JSON.stringify({ prompt }),
+          })
+          const data = await res.json().catch(() => ({}))
+          outcome = res.ok
+            ? batchRow(data)
+            : batchError(typeof data.detail === 'string' ? data.detail : `Request failed (${res.status})`)
+        } catch (e) {
+          outcome = batchError(e.message)
+        }
       }
+      if (!active.current) return
+      out.push({ ...row, ...outcome })
       setProgress(Math.round(((i + 1) / parsed.rows.length) * 100))
       setResults([...out])
       // small throttle to avoid hammering backend
       if (i < parsed.rows.length - 1) await new Promise(r => setTimeout(r, 120))
+      if (!active.current) return
     }
     setRunning(false)
   }
@@ -267,9 +307,12 @@ function BatchEvalTab({ session }) {
       <style>{`@keyframes kpiIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }`}</style>
 
       <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '4px' }}>Batch Evaluation</h1>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Batch Evaluation</h1>
+          <TabSwitcher tab="batch" setTab={setTab} />
+        </div>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-          Upload a CSV, run every prompt through the FIE pipeline, download results.
+          Upload a CSV, check every prompt with FIE, download the results. Each row takes several model calls, so start with a small file.
         </p>
       </div>
 
@@ -361,7 +404,7 @@ function BatchEvalTab({ session }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {['#', 'PROMPT', 'STATUS', 'CONF', 'ENTROPY', 'MS'].map(h => (
+                  {['#', 'PROMPT', 'STATUS', 'REASON', 'AGREEMENT', 'ENTROPY', 'MS'].map(h => (
                     <th key={h} style={{ padding: '7px 10px', textAlign: 'left', color: 'var(--text-muted)', fontSize: '9px', letterSpacing: '0.1em', fontWeight: 700 }}>{h}</th>
                   ))}
                 </tr>
@@ -380,10 +423,11 @@ function BatchEvalTab({ session }) {
                       </td>
                       <td style={{ padding: '8px 10px' }}>
                         <span style={{ padding: '2px 7px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', background: `${sc}18`, color: sc, border: `1px solid ${sc}30` }}>
-                          {r.fie_status}
+                          {STATUS_CONFIG[r.fie_status]?.label || r.fie_status}
                         </span>
                       </td>
-                      <td style={{ padding: '8px 10px', color: sc, fontWeight: 600 }}>{r.confidence}</td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-secondary)', minWidth: '180px' }}>{r.reason || '—'}</td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>{r.agreement}</td>
                       <td style={{ padding: '8px 10px', color: parseFloat(r.entropy) > 0.75 ? 'var(--accent-red)' : 'var(--text-muted)' }}>{r.entropy}</td>
                       <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>{r.latency_ms}</td>
                     </tr>
@@ -448,7 +492,7 @@ export default function PlaygroundPage() {
   const fieStatus = result?.fie_status || null
   const statusCfg = fieStatus ? STATUS_CONFIG[fieStatus] : null
 
-  if (tab === 'batch') return <BatchEvalTab session={session} />
+  if (tab === 'batch') return <BatchEvalTab session={session} setTab={setTab} />
 
   return (
     <>
@@ -464,17 +508,7 @@ export default function PlaygroundPage() {
         <div style={{ animation: 'kpiIn 0.4s ease both' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Playground</h1>
-            <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              {[['prompt', 'Single prompt'], ['batch', 'Batch eval']].map(([t, l]) => (
-                <button key={t} onClick={() => setTab(t)} style={{
-                  padding: '5px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                  fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
-                  background: tab === t ? 'rgba(143,179,217,0.1)' : 'transparent',
-                  color: tab === t ? 'var(--accent-cyan)' : 'var(--text-muted)',
-                  transition: 'all 0.15s ease',
-                }}>{l}</button>
-              ))}
-            </div>
+            <TabSwitcher tab={tab} setTab={setTab} />
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
             Type a prompt to see the raw model answer next to what FIE does: block an attack, warn about a doubtful answer, or pass it with no warning.
