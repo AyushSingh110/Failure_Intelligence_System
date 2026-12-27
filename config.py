@@ -81,15 +81,15 @@ class Settings(BaseSettings):
     #Groq API settings 
     groq_api_key:           str       = Field(default="")
     groq_models:            list[str] = Field(default=[
-                                            "llama-3.3-70b-versatile",       
-                                            "deepseek-r1-distill-llama-70b",  
-                                            "qwen-qwq-32b",                
+                                            "openai/gpt-oss-120b",
+                                            "openai/gpt-oss-20b",
+                                            "qwen/qwen3.8-27b",
                                         ])
     groq_timeout_seconds:   int       = Field(default=30, ge=5, le=120)
     groq_enabled:           bool      = Field(default=True)
     # Fast cheap model used for claim extraction, RAG, and GT verification.
     # Override via GROQ_FAST_MODEL env var when the default is deprecated.
-    groq_fast_model:        str       = Field(default="llama-3.1-8b-instant")
+    groq_fast_model:        str       = Field(default="openai/gpt-oss-20b")
 
     # Ground Truth Verification settings 
     wikidata_enabled:                 bool  = Field(default=True)

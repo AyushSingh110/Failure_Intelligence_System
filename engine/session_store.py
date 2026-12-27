@@ -28,13 +28,15 @@ _mongo_ok   = False
 
 def _summarize_turns(turns: list[dict], existing_summary: str = "") -> Optional[str]:
     """
-    Compress `turns` into a short text summary using Groq llama-3.1-8b-instant.
+    Compress `turns` into a short text summary using the fast Groq model.
     If `existing_summary` is non-empty it is prepended so each call is additive.
     Returns the summary string, or None if the call fails.
     """
     try:
         import os
         import requests as _req
+
+        from engine.groq_service import GROQ_FAST_MODEL, request_options
 
         api_key = os.environ.get("GROQ_API_KEY", "")
         if not api_key:
@@ -66,10 +68,10 @@ def _summarize_turns(turns: list[dict], existing_summary: str = "") -> Optional[
                 "Content-Type": "application/json",
             },
             json={
-                "model": "llama-3.1-8b-instant",
+                "model": GROQ_FAST_MODEL,
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 200,
                 "temperature": 0.0,
+                **request_options(GROQ_FAST_MODEL, 200),
             },
             timeout=8,
         )

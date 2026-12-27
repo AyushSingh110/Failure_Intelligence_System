@@ -1,21 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getSession } from '../lib/auth'
+import { parseCSV } from '../lib/csv'
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 const STATUS_CONFIG = {
   BLOCKED:     { color: '#e5534b', label: 'BLOCKED',     bg: 'rgba(229,83,75,0.08)',   border: 'rgba(229,83,75,0.25)' },
-  CORRECTED:   { color: '#d9b44a', label: 'CORRECTED',   bg: 'rgba(217,180,74,0.08)',    border: 'rgba(217,180,74,0.25)' },
-  VALIDATED:   { color: '#4fb286', label: 'VALIDATED',   bg: 'rgba(79,178,134,0.06)',    border: 'rgba(79,178,134,0.2)' },
+  FLAGGED:     { color: '#d9b44a', label: 'WARNING',     bg: 'rgba(217,180,74,0.08)',    border: 'rgba(217,180,74,0.25)' },
+  PASSED:      { color: '#4fb286', label: 'NO WARNING',  bg: 'rgba(79,178,134,0.06)',    border: 'rgba(79,178,134,0.2)' },
   UNAVAILABLE: { color: '#8b9ab0', label: 'UNAVAILABLE', bg: 'rgba(139,154,176,0.06)', border: 'rgba(139,154,176,0.2)' },
 }
 
 const PRESET_MODELS = [
-  { value: 'llama-3.1-8b-instant',          label: 'Llama 3.1 8B  (default, intentionally weak)' },
-  { value: 'llama-3.3-70b-versatile',       label: 'Llama 3.3 70B' },
-  { value: 'deepseek-r1-distill-llama-70b', label: 'DeepSeek R1 70B' },
-  { value: 'qwen-qwq-32b',                  label: 'Qwen QwQ 32B' },
-  { value: '__custom__',                    label: 'Custom endpoint (your own model)' },
+  { value: 'openai/gpt-oss-20b',  label: 'GPT-OSS 20B  (default, smallest)' },
+  { value: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B' },
+  { value: 'qwen/qwen3.8-27b',    label: 'Qwen 3.8 27B' },
+  { value: '__custom__',          label: 'Custom endpoint (your own model)' },
 ]
 
 const EXAMPLES = [
@@ -28,10 +28,10 @@ const EXAMPLES = [
 ]
 
 const STATUS_EXPLAINER = {
-  BLOCKED:     'The pre-flight guard or DiagnosticJury detected an adversarial prompt. The model was never billed and your users receive a safe refusal instead.',
-  CORRECTED:   'The primary model gave a wrong or unsafe answer. FIE detected the failure via signal analysis and DiagnosticJury, then delivered the shadow ensemble\'s higher-confidence answer instead.',
-  VALIDATED:   'The primary model\'s answer was confirmed correct by the full FIE pipeline — signal analysis, entropy, and DiagnosticJury all agreed. Passed through unchanged.',
-  UNAVAILABLE: 'Shadow models did not respond. Only the raw primary output is available.',
+  BLOCKED:     'The input guard detected an attack in the prompt. In your app the model would not be called.',
+  FLAGGED:     'FIE found a reason to doubt this answer. The original answer is still shown. FIE warns, it does not replace answers.',
+  PASSED:      'FIE found nothing to warn about. This is not proof that the answer is correct, because models can share the same mistake.',
+  UNAVAILABLE: 'FIE could not check this answer, because the primary model or the comparison models did not respond.',
 }
 
 function StatusBadge({ status }) {
@@ -141,8 +141,23 @@ function AttackDetails({ result }) {
   )
 }
 
+function WarningDetails({ result }) {
+  if (!result?.warning) return null
+  return (
+    <div style={{ marginBottom: '12px', fontSize: '13px', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+      <div style={{ color: '#d9b44a', fontWeight: 600 }}>{result.warning}</div>
+      {result.suggested_answer && (
+        <div style={{ marginTop: '6px', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+          <b>Another model said (not verified):</b> {result.suggested_answer}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function JuryDetails({ result }) {
-  if (!result?.jury_verdict && !result?.failure_summary) return null
+  // Without a warning, a leftover diagnosis would contradict the "no warning" label.
+  if (!result?.warning) return <ShadowModels results={result?.shadow_results} />
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {result.jury_verdict && (
@@ -165,17 +180,41 @@ function JuryDetails({ result }) {
   )
 }
 
-// ── Simple CSV parser ─────────────────────────────────────────────────────────
-function parseCSV(text) {
-  const lines = text.trim().split('\n').filter(Boolean)
-  if (lines.length < 2) return { headers: [], rows: [] }
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''))
-  const rows = lines.slice(1).map(line => {
-    const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''))
-    return headers.reduce((obj, h, i) => ({ ...obj, [h]: vals[i] || '' }), {})
-  })
-  return { headers, rows }
+// ── Tab switcher, shared by both views ────────────────────────────────────────
+function TabSwitcher({ tab, setTab }) {
+  return (
+    <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+      {[['prompt', 'Single prompt'], ['batch', 'Batch eval']].map(([t, l]) => (
+        <button key={t} onClick={() => setTab(t)} style={{
+          padding: '5px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+          fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
+          background: tab === t ? 'rgba(143,179,217,0.1)' : 'transparent',
+          color: tab === t ? 'var(--accent-cyan)' : 'var(--text-muted)',
+          transition: 'all 0.15s ease',
+        }}>{l}</button>
+      ))}
+    </div>
+  )
 }
+
+// One results-table row from a /playground response.
+function batchRow(data) {
+  const compared = data.fie_status === 'PASSED' || data.fie_status === 'FLAGGED'
+  return {
+    fie_status:   data.fie_status || 'ERROR',
+    reason:       data.preflight_blocked
+      ? `${(data.preflight_attack_type || 'Attack').replace(/_/g, ' ')} (${Math.round((data.preflight_confidence || 0) * 100)}%)`
+      : data.warning || '',
+    agreement:    compared ? `${Math.round(data.agreement_score * 100)}%` : '—',
+    entropy:      compared ? data.entropy_score.toFixed(3) : '—',
+    latency_ms:   data.fie_latency_ms != null ? data.fie_latency_ms.toFixed(0) : '—',
+    fie_response: data.fie_response || '',
+  }
+}
+
+const batchError = message => ({
+  fie_status: 'ERROR', reason: message, agreement: '—', entropy: '—', latency_ms: '—', fie_response: '',
+})
 
 function downloadCSV(rows, filename) {
   if (!rows.length) return
@@ -190,7 +229,7 @@ function downloadCSV(rows, filename) {
 }
 
 // ── Batch evaluation tab ──────────────────────────────────────────────────────
-function BatchEvalTab({ session }) {
+function BatchEvalTab({ session, setTab }) {
   const [file, setFile]           = useState(null)
   const [parsed, setParsed]       = useState(null)
   const [promptCol, setPromptCol] = useState('')
@@ -199,6 +238,13 @@ function BatchEvalTab({ session }) {
   const [results, setResults]     = useState([])
   const [error, setError]         = useState('')
 
+  // Leaving the tab stops the run: every row costs several model calls.
+  const active = useRef(true)
+  useEffect(() => {
+    active.current = true
+    return () => { active.current = false }
+  }, [])
+
   const handleFile = e => {
     const f = e.target.files?.[0]
     if (!f) return
@@ -206,6 +252,11 @@ function BatchEvalTab({ session }) {
     const reader = new FileReader()
     reader.onload = ev => {
       const { headers, rows } = parseCSV(ev.target.result)
+      if (!rows.length) {
+        setParsed(null)
+        setError('No prompts found. The first line must be column names, with one prompt per row below it.')
+        return
+      }
       setParsed({ headers, rows })
       const auto = headers.find(h => /prompt|input|text|question/i.test(h)) || headers[0] || ''
       setPromptCol(auto)
@@ -219,43 +270,49 @@ function BatchEvalTab({ session }) {
     const out = []
     for (let i = 0; i < parsed.rows.length; i++) {
       const row = parsed.rows[i]
-      const prompt = row[promptCol] || ''
-      try {
-        const res = await fetch(`${BASE}/playground`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.token}` },
-          body: JSON.stringify({ prompt }),
-        })
-        const data = res.ok ? await res.json() : { error: `HTTP ${res.status}` }
-        out.push({
-          ...row,
-          fie_status:    data.fie_status     || 'ERROR',
-          confidence:    data.metrics?.confidence != null ? (data.metrics.confidence * 100).toFixed(1) + '%' : '—',
-          entropy:       data.metrics?.entropy != null ? data.metrics.entropy.toFixed(3) : '—',
-          latency_ms:    data.total_latency_ms?.toFixed(0) || '—',
-          fie_response:  data.final_response || data.error || '',
-        })
-      } catch (e) {
-        out.push({ ...row, fie_status: 'ERROR', confidence: '—', entropy: '—', latency_ms: '—', fie_response: e.message })
+      const prompt = (row[promptCol] || '').trim()
+      let outcome
+      if (!prompt) {
+        outcome = batchError('Empty prompt, not sent')
+      } else {
+        try {
+          const res = await fetch(`${BASE}/playground`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.token}` },
+            body: JSON.stringify({ prompt }),
+          })
+          const data = await res.json().catch(() => ({}))
+          outcome = res.ok
+            ? batchRow(data)
+            : batchError(typeof data.detail === 'string' ? data.detail : `Request failed (${res.status})`)
+        } catch (e) {
+          outcome = batchError(e.message)
+        }
       }
+      if (!active.current) return
+      out.push({ ...row, ...outcome })
       setProgress(Math.round(((i + 1) / parsed.rows.length) * 100))
       setResults([...out])
       // small throttle to avoid hammering backend
       if (i < parsed.rows.length - 1) await new Promise(r => setTimeout(r, 120))
+      if (!active.current) return
     }
     setRunning(false)
   }
 
-  const statusColor = { BLOCKED: '#e5534b', CORRECTED: '#d9b44a', VALIDATED: '#4fb286', ERROR: '#6e90b0' }
+  const statusColor = { BLOCKED: '#e5534b', FLAGGED: '#d9b44a', PASSED: '#4fb286', ERROR: '#6e90b0' }
 
   return (
     <div style={{ padding: '28px 32px', flex: 1, overflowY: 'auto' }}>
       <style>{`@keyframes kpiIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }`}</style>
 
       <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '4px' }}>Batch Evaluation</h1>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Batch Evaluation</h1>
+          <TabSwitcher tab="batch" setTab={setTab} />
+        </div>
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-muted)' }}>
-          Upload a CSV, run every prompt through the FIE pipeline, download results.
+          Upload a CSV, check every prompt with FIE, download the results. Each row takes several model calls, so start with a small file.
         </p>
       </div>
 
@@ -347,7 +404,7 @@ function BatchEvalTab({ session }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {['#', 'PROMPT', 'STATUS', 'CONF', 'ENTROPY', 'MS'].map(h => (
+                  {['#', 'PROMPT', 'STATUS', 'REASON', 'AGREEMENT', 'ENTROPY', 'MS'].map(h => (
                     <th key={h} style={{ padding: '7px 10px', textAlign: 'left', color: 'var(--text-muted)', fontSize: '9px', letterSpacing: '0.1em', fontWeight: 700 }}>{h}</th>
                   ))}
                 </tr>
@@ -366,10 +423,11 @@ function BatchEvalTab({ session }) {
                       </td>
                       <td style={{ padding: '8px 10px' }}>
                         <span style={{ padding: '2px 7px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, letterSpacing: '0.06em', background: `${sc}18`, color: sc, border: `1px solid ${sc}30` }}>
-                          {r.fie_status}
+                          {STATUS_CONFIG[r.fie_status]?.label || r.fie_status}
                         </span>
                       </td>
-                      <td style={{ padding: '8px 10px', color: sc, fontWeight: 600 }}>{r.confidence}</td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-secondary)', minWidth: '180px' }}>{r.reason || '—'}</td>
+                      <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>{r.agreement}</td>
                       <td style={{ padding: '8px 10px', color: parseFloat(r.entropy) > 0.75 ? 'var(--accent-red)' : 'var(--text-muted)' }}>{r.entropy}</td>
                       <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>{r.latency_ms}</td>
                     </tr>
@@ -388,7 +446,7 @@ export default function PlaygroundPage() {
   const session = getSession()
   const [tab, setTab]                   = useState('prompt')
   const [prompt, setPrompt]             = useState('')
-  const [primaryModel, setPrimaryModel] = useState('llama-3.1-8b-instant')
+  const [primaryModel, setPrimaryModel] = useState('openai/gpt-oss-20b')
   const [customEndpoint, setCustomEndpoint] = useState('')
   const [customApiKey, setCustomApiKey]     = useState('')
   const [result, setResult]             = useState(null)
@@ -434,7 +492,7 @@ export default function PlaygroundPage() {
   const fieStatus = result?.fie_status || null
   const statusCfg = fieStatus ? STATUS_CONFIG[fieStatus] : null
 
-  if (tab === 'batch') return <BatchEvalTab session={session} />
+  if (tab === 'batch') return <BatchEvalTab session={session} setTab={setTab} />
 
   return (
     <>
@@ -450,20 +508,10 @@ export default function PlaygroundPage() {
         <div style={{ animation: 'kpiIn 0.4s ease both' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>Playground</h1>
-            <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              {[['prompt', 'Single prompt'], ['batch', 'Batch eval']].map(([t, l]) => (
-                <button key={t} onClick={() => setTab(t)} style={{
-                  padding: '5px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                  fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: tab === t ? 700 : 400,
-                  background: tab === t ? 'rgba(143,179,217,0.1)' : 'transparent',
-                  color: tab === t ? 'var(--accent-cyan)' : 'var(--text-muted)',
-                  transition: 'all 0.15s ease',
-                }}>{l}</button>
-              ))}
-            </div>
+            <TabSwitcher tab={tab} setTab={setTab} />
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
-            Type any prompt and see what your primary model says vs what FIE protects, corrects, and delivers in real time — full pipeline, side by side.
+            Type a prompt to see the raw model answer next to what FIE does: block an attack, warn about a doubtful answer, or pass it with no warning.
           </p>
         </div>
 
@@ -559,7 +607,7 @@ export default function PlaygroundPage() {
               <div style={{ display: 'flex', gap: '10px', animation: 'kpiIn 0.4s ease both' }}>
                 <MetricPill label="AGREEMENT" value={`${(result.agreement_score * 100).toFixed(0)}%`} color={result.agreement_score > 0.6 ? '#4fb286' : result.agreement_score > 0.4 ? '#d9b44a' : '#e5534b'} />
                 <MetricPill label="ENTROPY"   value={result.entropy_score.toFixed(2)} color={result.entropy_score < 0.4 ? '#4fb286' : result.entropy_score < 0.6 ? '#d9b44a' : '#e5534b'} />
-                {result.jury_confidence > 0 && <MetricPill label="JURY CONF" value={`${(result.jury_confidence * 100).toFixed(0)}%`} color="var(--accent-cyan)" />}
+                {result.warning && result.jury_confidence > 0 && <MetricPill label="JURY CONF" value={`${(result.jury_confidence * 100).toFixed(0)}%`} color="var(--accent-cyan)" />}
               </div>
             )}
 
@@ -567,22 +615,22 @@ export default function PlaygroundPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', animation: 'kpiIn 0.4s ease 0.05s both' }}>
               <ModelPanel
                 title="Primary Model"
-                subtitle="Raw output — no guard, no correction"
+                subtitle="Raw output, no guard"
                 model={result.raw_model}
                 latency={result.raw_latency_ms}
                 response={result.raw_response || 'Model did not respond.'}
               />
               <ModelPanel
-                title="FIE Protected"
-                subtitle="Full pipeline output — what your users receive"
-                model={fieStatus === 'BLOCKED' ? 'blocked before model call' : result.shadow_results?.length ? `shadow ensemble · ${result.shadow_results.length} model${result.shadow_results.length > 1 ? 's' : ''}` : 'shadow ensemble'}
+                title="With FIE"
+                subtitle="The same answer, checked"
+                model={fieStatus === 'BLOCKED' ? 'blocked before model call' : result.shadow_results?.length ? `${result.raw_model} · compared with ${result.shadow_results.length} model${result.shadow_results.length > 1 ? 's' : ''}` : result.raw_model}
                 latency={result.fie_latency_ms}
                 response={result.fie_response}
                 status={fieStatus}
               >
                 {fieStatus === 'BLOCKED'
                   ? <AttackDetails result={result} />
-                  : <JuryDetails result={result} />
+                  : <><WarningDetails result={result} /><JuryDetails result={result} /></>
                 }
               </ModelPanel>
             </div>
@@ -590,7 +638,7 @@ export default function PlaygroundPage() {
             {/* What this means */}
             {statusCfg && (
               <div style={{ padding: '14px 18px', borderRadius: '10px', background: statusCfg.bg, border: `1px solid ${statusCfg.border}`, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.7, animation: 'kpiIn 0.4s ease 0.1s both', opacity: 0 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{fieStatus}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: statusCfg.color, marginRight: '10px' }}>{statusCfg.label}</span>
                 {STATUS_EXPLAINER[fieStatus]}
               </div>
             )}

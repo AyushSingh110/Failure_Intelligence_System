@@ -1741,4 +1741,18 @@ The stage report is local only (`worklog/reports/2026-10-27_S0b_finalize_and_FEV
 - **Part B preparation.** *Owner decisions recorded: OD-R4 FEVER, subject to preflight; OD-R5 no NLI; OD-R6 staged compute; OD-R7 thresholds retained; OD-R8 git-ignored data directory; OD-R9 folded.*
   - The preflight is `research/reliability/2026-10-27_E-R1_partB_FEVER_preflight.md`.
   - **Not downloaded.** Open: OD-B1 to OD-B5.
-- **Next free decision number: D-067.**
+- **D-067 — Retired Groq models are replaced.** *Approved by the owner (2026-12-27); implemented; uncommitted.*
+  - **Reason.** Groq shut down `qwen/qwen3-32b`, `llama-3.1-8b-instant` and `llama-3.3-70b-versatile`. All three return `model_not_found`.
+  - **Shadow set.** `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`. The fast model and the Playground default are `openai/gpt-oss-20b`.
+  - **Compatibility.** Retired names in saved settings are converted on every request.
+  - **Behaviour.** Reasoning is limited so that short answers are not empty. An empty answer is a failed call, not a vote.
+  - **Limits.** Two of the three models are from one family. Earlier hallucination results used the old set and were not measured again.
+  - **Unchanged.** D-062: the jury regex was not modified.
+- **D-068 — The jury regex is repaired and the Playground is warn-only.** *Approved by the owner (2026-12-27); implemented; uncommitted. This closes D-062.*
+  - **Condition of D-062.** D-060 is committed and its `reliability` field is present in the API of the live Space.
+  - **The regex.** `\x00||` is now `\x00|`. It no longer matches every text. The defect also hid real token-smuggling prompts, because the empty match came first.
+  - **Scope.** The pattern is used only by the output jury. The input guard has its own patterns (`fie/layers/patterns.py`), so recall and over-refusal against `BL-0002_pair-v6.3b_fie-70de7053` cannot change through this file. They were not measured again.
+  - **The Playground.** After the input guard, the original answer is always returned. The statuses are BLOCKED (input guard only), FLAGGED, PASSED and UNAVAILABLE. A doubt is reported in `warning`, and another model's answer in `suggested_answer`, marked as not verified.
+  - **When it warns.** An attack diagnosis; an answer that disagrees with a clear majority; models that disagree with each other; or a jury diagnosis of at least 0.45, the monitor's own minimum.
+  - **Side effect.** The jury's LLM intent check had been skipped by the defect. It now runs, which adds one Groq call per checked answer.
+- **Next free decision number: D-069.**

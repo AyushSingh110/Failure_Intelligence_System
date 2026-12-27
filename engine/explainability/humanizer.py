@@ -42,7 +42,7 @@ def _generate_with_groq(bundle: ExplanationBundle) -> HumanExplanation | None:
 
         prompt = _build_humanizer_prompt(bundle)
         model_name = None
-        preferred = "llama-3.3-70b-versatile"
+        preferred = "openai/gpt-oss-120b"
         configured_models = set(settings.groq_models or [])
         if preferred in configured_models:
             model_name = preferred

@@ -101,20 +101,49 @@ class GroqModelResponse:
 
 # Diverse model families to reduce correlated failure.
 # Fallback options provided for any model that fails
+# Two of the three are from one family (GPT-OSS), so they are more likely to share
+# a mistake than the Llama / GPT-OSS / Qwen set they replaced (D-067).
 GROQ_MODELS = [
-    "llama-3.3-70b-versatile",
     "openai/gpt-oss-120b",
-    "qwen/qwen3-32b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
 ]
+GROQ_FAST_MODEL = "openai/gpt-oss-20b"
+
+# Retired name → current model. Applied to every request, so a server whose saved
+# settings still hold an old name keeps working. The three names of the previous
+# default set map to three different models, which keeps three votes.
 _MODEL_ALIASES = {
-    # deprecated model names → current equivalents
-    "mixtral-8x7b-32768":           "llama-3.3-70b-versatile",
-    "gemma2-9b-it":                 "llama-3.3-70b-versatile",
-    "llama3-8b-8192":               "llama-3.1-8b-instant",
-    "llama-3.2-3b-preview":         "llama-3.1-8b-instant",
+    "llama-3.3-70b-versatile":       "openai/gpt-oss-20b",
+    "llama-3.1-8b-instant":          "openai/gpt-oss-20b",
+    "mixtral-8x7b-32768":            "openai/gpt-oss-20b",
+    "gemma2-9b-it":                  "openai/gpt-oss-20b",
+    "llama3-8b-8192":                "openai/gpt-oss-20b",
+    "llama-3.2-3b-preview":          "openai/gpt-oss-20b",
     "deepseek-r1-distill-llama-70b": "openai/gpt-oss-120b",
-    "qwen-qwq-32b":                 "qwen/qwen3-32b",
+    "qwen/qwen3-32b":                "qwen/qwen3.8-27b",
+    "qwen-qwq-32b":                  "qwen/qwen3.8-27b",
 }
+
+# These models reason before they answer, and the reasoning counts against
+# max_tokens: with a short limit the answer comes back empty. GPT-OSS cannot switch
+# reasoning off, so it runs at "low" with extra room. Qwen can switch it off.
+_REASONING_HEADROOM_TOKENS = 512
+
+
+def resolve_model(model_name: str) -> str:
+    """The model to request for a configured name, replacing retired ones."""
+    return _MODEL_ALIASES.get(model_name, model_name)
+
+
+def request_options(model_name: str, max_tokens: int) -> dict:
+    """Request fields that leave `max_tokens` available for the answer itself."""
+    if model_name in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
+        return {"max_tokens": max_tokens + _REASONING_HEADROOM_TOKENS, "reasoning_effort": "low"}
+    if model_name == "qwen/qwen3.8-27b":
+        return {"max_tokens": max_tokens, "reasoning_effort": "none"}
+    return {"max_tokens": max_tokens}
+
 
 #Suffix appended to each prompt in fan_out_with_confidence().
 # ask the model to rate its own certainty so we can weight its vote.
@@ -158,7 +187,7 @@ class GroqService:
         normalized: list[str] = []
 
         for model_name in models:
-            resolved_name = _MODEL_ALIASES.get(model_name, model_name)
+            resolved_name = resolve_model(model_name)
             if resolved_name != model_name:
                 logger.warning(
                     "Remapping deprecated Groq model '%s' to '%s'",
@@ -187,7 +216,9 @@ class GroqService:
         - Retries up to _retries times on 429 with exponential backoff.
         - system_message is injected as system role (canary exfiltration detection).
         - cache_scope is the caller's TenantScope. Without it nothing is cached.
+        - A retired model name is replaced; an empty answer is reported as a failure.
         """
+        model_name   = resolve_model(model_name)
         cache_tenant = _scope_tenant(cache_scope)
         # Cache hit — skip API call entirely
         cached = _get_cached(model_name, prompt, cache_tenant, system_message)
@@ -221,16 +252,24 @@ class GroqService:
                     json={
                         "model":       model_name,
                         "messages":    messages,
-                        "max_tokens":  max_tokens,
                         "temperature": temperature,
+                        **request_options(model_name, max_tokens),
                     },
                     timeout=self._timeout,
                 )
                 response.raise_for_status()
 
                 data        = response.json()
-                output_text = data["choices"][0]["message"]["content"].strip()
+                output_text = (data["choices"][0]["message"]["content"] or "").strip()
                 latency_ms  = round((time.time() - start) * 1000, 1)
+                if not output_text:
+                    logger.warning("Groq model %s returned an empty answer", model_name)
+                    return GroqModelResponse(
+                        model_name = model_name,
+                        success    = False,
+                        error      = "Empty answer from the model",
+                        latency_ms = latency_ms,
+                    )
 
                 usage       = data.get("usage") or {}
                 in_tok      = int(usage.get("prompt_tokens", 0) or 0)
@@ -468,7 +507,7 @@ class GroqService:
         try:
             # Quick test with fastest model
             result = self._call_single_model(
-                "llama-3.1-8b-instant",
+                GROQ_FAST_MODEL,
                 "Say 'ok' in one word.",
             )
             return result.success
