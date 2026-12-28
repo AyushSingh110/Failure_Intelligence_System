@@ -10,6 +10,8 @@ from dotenv import load_dotenv
 load_dotenv()
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.body_limit import BodySizeLimitMiddleware
 from config import get_settings
 from engine.logging_config import configure_logging, bind_request_id
 # Logging must be configured before any other FIE import emits log records
@@ -217,6 +219,11 @@ if _rate_limiting_available and _limiter is not None:
     app.state.limiter = _limiter
     if RateLimitExceeded and _rate_limit_exceeded_handler:
         app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Request body cap (WP-023): 413 above MAX_REQUEST_BODY_BYTES (default 1 MiB),
+# checked as the body streams in. Added before CORS so that CORS wraps it and a
+# browser can read the 413 instead of reporting a CORS failure.
+app.add_middleware(BodySizeLimitMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

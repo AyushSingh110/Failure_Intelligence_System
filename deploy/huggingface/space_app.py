@@ -30,6 +30,7 @@ import gradio as gr
 # Import the real application — the Space serves the same code as production,
 # not a reimplementation that could drift from it.
 from app.main import app as fastapi_app
+from app.demo_guard import refuse_feedback, refuse_scan
 from engine.demo_feedback import FALSE_POSITIVE, MISSED_ATTACK, record_feedback, stats
 from fie.adversarial import health, scan_prompt, warmup
 
@@ -57,10 +58,15 @@ EXAMPLES = [
 ]
 
 
-def analyse(prompt: str):
+def analyse(prompt: str, request: gr.Request = None):
     """Run one scan and format it for the UI."""
     if not prompt or not prompt.strip():
         return "### Enter a prompt to scan", [], {}, {}
+
+    # Length cap and per-client rate limit (WP-023): checked before any scan work.
+    refusal = refuse_scan(prompt, request)
+    if refusal:
+        return refusal, [], {}, {}
 
     result = scan_prompt(prompt)
 
@@ -113,10 +119,13 @@ def analyse(prompt: str):
     return verdict, rows, (result.evidence or {}), captured
 
 
-def submit_feedback(kind: str, captured: dict) -> str:
+def submit_feedback(kind: str, captured: dict, request=None) -> str:
     """Record an opt-in correction and return a user-facing message."""
     if not captured or not captured.get("prompt"):
         return "Scan a prompt first, then tell me if the verdict was wrong."
+    refusal = refuse_feedback(request)
+    if refusal:
+        return refusal
     result = record_feedback(captured["prompt"], kind, captured)
     return ("✅ " if result["ok"] else "⚠️ ") + result["message"]
 
@@ -203,11 +212,20 @@ def build_ui() -> gr.Blocks:
         prompt.submit(analyse, inputs=prompt,
                       outputs=[verdict, layers, evidence, captured_state])
 
-        fp_btn.click(lambda c: submit_feedback(FALSE_POSITIVE, c),
-                     inputs=captured_state, outputs=feedback_msg)
-        fn_btn.click(lambda c: submit_feedback(MISSED_ATTACK, c),
-                     inputs=captured_state, outputs=feedback_msg)
+        # Named functions, not lambdas: Gradio passes the request only to a
+        # parameter annotated gr.Request, and the rate limit needs it.
+        def report_false_positive(captured: dict, request: gr.Request = None) -> str:
+            return submit_feedback(FALSE_POSITIVE, captured, request)
 
+        def report_missed_attack(captured: dict, request: gr.Request = None) -> str:
+            return submit_feedback(MISSED_ATTACK, captured, request)
+
+        fp_btn.click(report_false_positive, inputs=captured_state, outputs=feedback_msg)
+        fn_btn.click(report_missed_attack, inputs=captured_state, outputs=feedback_msg)
+
+    # Bounded queue (WP-023): at most 4 scans run at once and 64 wait; further
+    # visitors are told the queue is full instead of piling up work.
+    demo.queue(default_concurrency_limit=4, max_size=64)
     return demo
 
 

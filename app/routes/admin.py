@@ -35,7 +35,8 @@ def get_guard_config(
         "note": (
             "block_enabled=true  → adversarial prompts are blocked before the LLM runs. "
             "block_enabled=false → warn-only, attacks are logged but LLM still runs. "
-            "Update scan_threshold via this endpoint or SCAN_THRESHOLD env var."
+            "scan_threshold changes only through a release (SCAN_THRESHOLD deployment variable); "
+            "it cannot be written through this endpoint."
         ),
     }
 
@@ -49,19 +50,27 @@ def update_guard_config(
 ) -> dict:
     # This switch applies to every tenant. The admin right was read from the user
     # store for this request, and the change is recorded.
-
+    #
+    # Threshold writes are refused (D-082, WP-023). A threshold changed here moved
+    # every tenant's verdicts at run time, with no evaluation against the pinned
+    # baseline. Shared thresholds now change only through a release (code or the
+    # SCAN_THRESHOLD deployment variable). The warn-only switch stays as an audited
+    # emergency control (for example, to stop over-blocking during an incident). It
+    # changes enforcement for every tenant, not the detector's scores or thresholds.
     if body.scan_threshold is not None:
-        t = float(body.scan_threshold)
-        if not (0.0 < t < 1.0):
-            raise HTTPException(
-                status_code=422,
-                detail="scan_threshold must be between 0.0 and 1.0 (exclusive).",
-            )
+        emit(
+            "admin.config_change", severity="warning", outcome="refused", reason="threshold_write_disabled",
+            principal=principal, request=request,
+        )
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "scan_threshold can no longer be changed at run time. Shared thresholds change "
+                "only through a release, after evaluation against the pinned baseline."
+            ),
+        )
 
-    from engine.fie_config import update_preflight_config, update_scan_threshold
-
-    if body.scan_threshold is not None:
-        update_scan_threshold(body.scan_threshold)
+    from engine.fie_config import update_preflight_config
 
     result = update_preflight_config(block_enabled=body.block_enabled)
 

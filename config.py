@@ -40,7 +40,8 @@ class Settings(BaseSettings):
     api_host:     str       = "0.0.0.0"
     api_port:     int       = Field(default=8000, ge=1, le=65535)
     api_prefix:   str       = "/api/v1"
-    cors_origins: list[str] = Field(default=["*"])
+    # CORS origins come from CORS_ALLOWED_ORIGINS in app/main.py. A `cors_origins`
+    # setting defaulting to "*" used to sit here unused; removed in WP-023.
 
     # Detector thresholds
     ensemble_disagreement_threshold: float = Field(default=0.65, ge=0.0, le=1.0)

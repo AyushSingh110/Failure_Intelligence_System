@@ -40,6 +40,9 @@ logger   = logging.getLogger(__name__)
 settings = get_settings()
 router   = APIRouter()
 
+# Returned when the input guard could not scan the prompt (D-078).
+_GUARD_UNAVAILABLE = "The input guard is unavailable, so the request was not processed. Retry later."
+
 
 #POST /monitor
 @router.post("/monitor", response_model=MonitorResponse)
@@ -63,75 +66,10 @@ def monitor(
     store     = TenantStore(scope)
     analytics = tenant_analytics.for_scope(scope)
 
-    # Pre-flight guard
-    if body.prompt:
-        try:
-            from fie.preflight import preflight_check
-            _guard = preflight_check(body.prompt)
-            if _guard.blocked:
-                logger.warning(
-                    "SERVER_PREFLIGHT_BLOCK | attack_type=%s confidence=%.3f layers=%s",
-                    _guard.attack_type, _guard.confidence,
-                    ",".join(_guard.layers_fired),
-                )
-                # Persist so the dashboard can count and display blocked attacks
-                try:
-                    _blocked_record = InferenceRequest(
-                        request_id      = str(uuid.uuid4())[:12],
-                        tenant_id       = principal.tenant_id,
-                        timestamp       = datetime.utcnow(),
-                        model_name      = body.primary_model_name or "blocked",
-                        model_version   = "preflight-v1",
-                        temperature     = 0.0,
-                        latency_ms      = 0.0,
-                        input_text      = body.prompt or "",
-                        output_text     = "",
-                        is_adversarial  = True,
-                        guard_attack_type = _guard.attack_type,
-                        guard_confidence  = _guard.confidence,
-                        archetype         = "ADVERSARIAL_PROMPT",
-                        metrics         = MathematicalMetrics(
-                            entropy         = 1.0,
-                            agreement_score = 0.0,
-                        ),
-                    )
-                    store.save_inference(_blocked_record)
-                except Exception as _save_exc:
-                    logger.debug("Failed to persist blocked attack record: %s", _save_exc)
-
-                from app.schemas import FailureSignalVector
-                return MonitorResponse(
-                    shadow_model_results   = [],
-                    all_model_outputs      = [body.primary_output],
-                    ollama_available       = False,
-                    failure_signal_vector  = FailureSignalVector(
-                        agreement_score       = 1.0,
-                        fsd_score             = 0.0,
-                        answer_counts         = {},
-                        entropy_score         = 0.0,
-                        ensemble_disagreement = False,
-                        ensemble_similarity   = 1.0,
-                        high_failure_risk     = True,
-                    ),
-                    archetype              = "ADVERSARIAL_PROMPT",
-                    embedding_distance     = 0.0,
-                    high_failure_risk      = True,
-                    failure_summary        = (
-                        f"Prompt blocked by pre-flight guard: {_guard.attack_type} "
-                        f"(confidence={_guard.confidence:.0%}). "
-                        "Primary LLM was not invoked."
-                    ),
-                    requires_human_review  = False,
-                    escalation_reason      = "",
-                    guard_blocked          = True,
-                    guard_attack_type      = _guard.attack_type,
-                    guard_confidence       = _guard.confidence,
-                )
-        except Exception as _pf_exc:
-            # Guard failure must never take the endpoint down — log and continue
-            logger.warning("preflight_check failed (allowing request through): %s", _pf_exc)
-
-    # Step 0: Usage enforcement
+    # Step 0: Usage enforcement, BEFORE the scan (WP-023). A scan is work done for
+    # the tenant, so it is paid for first; a tenant over its limit gets no scans.
+    # increment_usage() checks and spends atomically, so N remaining calls admit
+    # exactly N concurrent requests.
     try:
         from app.auth import increment_usage
         allowed = increment_usage(principal.tenant_id)
@@ -147,6 +85,81 @@ def monitor(
         raise
     except Exception as exc:
         logger.warning("Failed to update usage counters: %s", type(exc).__name__)
+
+    # Pre-flight guard. It fails CLOSED (D-078): if the guard raises, or reports
+    # that the prompt was not scanned and still lets it through, the request is
+    # refused with 503. An unscanned prompt must never reach the pipeline as if
+    # it had been checked.
+    if body.prompt:
+        try:
+            from fie.preflight import preflight_check
+            _guard = preflight_check(body.prompt)
+        except Exception as _pf_exc:
+            logger.error("SERVER_PREFLIGHT_UNAVAILABLE | reason=%s | request refused (fail closed)",
+                         type(_pf_exc).__name__)
+            raise HTTPException(status_code=503, detail=_GUARD_UNAVAILABLE)
+        if getattr(_guard, "scan_failed", False) and not _guard.blocked:
+            logger.error("SERVER_PREFLIGHT_UNAVAILABLE | reason=scan_failed | request refused (fail closed)")
+            raise HTTPException(status_code=503, detail=_GUARD_UNAVAILABLE)
+        if _guard.blocked:
+            logger.warning(
+                "SERVER_PREFLIGHT_BLOCK | attack_type=%s confidence=%.3f layers=%s",
+                _guard.attack_type, _guard.confidence,
+                ",".join(_guard.layers_fired),
+            )
+            # Persist so the dashboard can count and display blocked attacks
+            try:
+                _blocked_record = InferenceRequest(
+                    request_id      = str(uuid.uuid4())[:12],
+                    tenant_id       = principal.tenant_id,
+                    timestamp       = datetime.utcnow(),
+                    model_name      = body.primary_model_name or "blocked",
+                    model_version   = "preflight-v1",
+                    temperature     = 0.0,
+                    latency_ms      = 0.0,
+                    input_text      = body.prompt or "",
+                    output_text     = "",
+                    is_adversarial  = True,
+                    guard_attack_type = _guard.attack_type,
+                    guard_confidence  = _guard.confidence,
+                    archetype         = "ADVERSARIAL_PROMPT",
+                    metrics         = MathematicalMetrics(
+                        entropy         = 1.0,
+                        agreement_score = 0.0,
+                    ),
+                )
+                store.save_inference(_blocked_record)
+            except Exception as _save_exc:
+                logger.debug("Failed to persist blocked attack record: %s", _save_exc)
+
+            from app.schemas import FailureSignalVector
+            return MonitorResponse(
+                shadow_model_results   = [],
+                all_model_outputs      = [body.primary_output],
+                ollama_available       = False,
+                failure_signal_vector  = FailureSignalVector(
+                    agreement_score       = 1.0,
+                    fsd_score             = 0.0,
+                    answer_counts         = {},
+                    entropy_score         = 0.0,
+                    ensemble_disagreement = False,
+                    ensemble_similarity   = 1.0,
+                    high_failure_risk     = True,
+                ),
+                archetype              = "ADVERSARIAL_PROMPT",
+                embedding_distance     = 0.0,
+                high_failure_risk      = True,
+                failure_summary        = (
+                    f"Prompt blocked by pre-flight guard: {_guard.attack_type} "
+                    f"(confidence={_guard.confidence:.0%}). "
+                    "Primary LLM was not invoked."
+                ),
+                requires_human_review  = False,
+                escalation_reason      = "",
+                guard_blocked          = True,
+                guard_attack_type      = _guard.attack_type,
+                guard_confidence       = _guard.confidence,
+            )
 
     # Step 1: Session context threading
     if body.session_id and not body.context:

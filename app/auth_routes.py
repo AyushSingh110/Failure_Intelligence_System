@@ -59,7 +59,7 @@ class UserInfo(BaseModel):
 
 # Endpoints
 # Rate limits protect the login surface from brute-force / credential-stuffing.
-# Limits are per client IP (slowapi get_remote_address) and no-op when slowapi
+# Limits are per client address (app.limiter.client_address) and no-op when slowapi
 # is not installed, so local development is unaffected.
 @router.post("/google-callback", response_model=LoginResponse, dependencies=[Depends(public)])
 @rate_limit("10/minute")

@@ -1,0 +1,59 @@
+# Known vulnerabilities in requirements.txt, accepted temporarily (WP-023, 2026-12-28).
+#
+# CI runs pip-audit in enforcing mode and ignores ONLY the IDs listed here: any other
+# finding fails the build. Every entry below was found by pip-audit on 2026-12-28 for
+# the CI platform (Linux, Python 3.11) and is waiting for the dependency upgrade
+# package (proposed WP-032), which removes entries as it upgrades. Do not add an ID
+# without a reason and a date. One ID per line; text after '#' is a comment.
+#
+# PYSEC-2022-42974 was already ignored before WP-023 (kept, reason unchanged).
+PYSEC-2022-42974
+PYSEC-2022-252  # deep-translator==1.11.4; fixed in: no fix published
+PYSEC-2026-2193  # langchain-core==0.3.86; fixed in: 1.2.22
+PYSEC-2026-2562  # langchain-core==0.3.86; fixed in: 1.2.11
+PYSEC-2026-2194  # langgraph==0.2.76; fixed in: 0.3.15
+PYSEC-2026-83  # langgraph==0.2.76; fixed in: 1.0.10
+PYSEC-2026-1527  # langgraph-checkpoint==2.1.2; fixed in: 3.0.0
+PYSEC-2026-2573  # langgraph-checkpoint==2.1.2; fixed in: 4.1.1
+PYSEC-2026-2574  # langgraph-checkpoint==2.1.2; fixed in: 4.0.0
+PYSEC-2026-2575  # langgraph-sdk==0.1.74; fixed in: 0.3.15
+PYSEC-2026-4240  # langgraph-sdk==0.1.74; fixed in: 0.4.4
+PYSEC-2026-4403  # orjson==3.13.0; fixed in: no fix published
+PYSEC-2026-4404  # orjson==3.13.0; fixed in: no fix published
+PYSEC-2026-4405  # orjson==3.13.0; fixed in: no fix published
+PYSEC-2026-4406  # orjson==3.13.0; fixed in: no fix published
+GHSA-pxh4-856f-4h89  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2025-183  # pyjwt==2.10.1; fixed in: no fix published
+PYSEC-2026-120  # pyjwt==2.10.1; fixed in: 2.12.0
+PYSEC-2026-175  # pyjwt==2.10.1; fixed in: 2.13.0
+PYSEC-2026-176  # pyjwt==2.10.1; fixed in: 2.12.1
+PYSEC-2026-177  # pyjwt==2.10.1; fixed in: 2.13.0
+PYSEC-2026-178  # pyjwt==2.10.1; fixed in: 2.13.0
+PYSEC-2026-179  # pyjwt==2.10.1; fixed in: 2.13.0
+PYSEC-2026-4140  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4141  # pyjwt==2.10.1; fixed in: 2.15.0
+PYSEC-2026-4144  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4145  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4147  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4148  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4149  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4152  # pyjwt==2.10.1; fixed in: 2.14.0
+PYSEC-2026-4183  # pyjwt==2.10.1; fixed in: 2.15.0
+CVE-2026-106435  # pymongo==4.15.0; fixed in: 4.18.3
+PYSEC-2026-4294  # pymongo==4.15.0; fixed in: 4.18.1
+PYSEC-2026-4295  # pymongo==4.15.0; fixed in: 4.18.2
+PYSEC-2026-4296  # pymongo==4.15.0; fixed in: 4.18.2
+PYSEC-2026-4297  # pymongo==4.15.0; fixed in: 4.18.2
+PYSEC-2026-2270  # python-dotenv==1.0.1; fixed in: 1.2.2
+PYSEC-2026-1872  # requests==2.32.3; fixed in: 2.32.4
+PYSEC-2026-2275  # requests==2.32.3; fixed in: 2.33.0
+CVE-2026-126190  # soupsieve==2.10; fixed in: 4.0.0
+CVE-2026-126191  # soupsieve==2.10; fixed in: 3.0.2
+CVE-2026-126193  # soupsieve==2.10; fixed in: 3.0.2
+PYSEC-2026-161  # starlette==0.41.3; fixed in: 1.0.1
+PYSEC-2026-1941  # starlette==0.41.3; fixed in: 0.47.2
+PYSEC-2026-1942  # starlette==0.41.3; fixed in: 0.49.1
+PYSEC-2026-2280  # starlette==0.41.3; fixed in: 1.1.0
+PYSEC-2026-2281  # starlette==0.41.3; fixed in: 1.1.0
+PYSEC-2026-248  # starlette==0.41.3; fixed in: 1.3.0
+PYSEC-2026-249  # starlette==0.41.3; fixed in: 1.3.1
