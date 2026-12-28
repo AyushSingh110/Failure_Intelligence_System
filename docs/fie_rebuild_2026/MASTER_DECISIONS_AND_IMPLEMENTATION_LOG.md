@@ -1818,3 +1818,31 @@ this stage only: read-only `gh api` tag lookups and one local `pip-audit` run.
   without limits and `fie_config.load_from_db` missing `global _scan_threshold` left open.
 - **Decision numbers.** D-069 to D-075, D-077, D-079 to D-081, D-084 and D-085 stay reserved as
   proposals. **Next free number: D-087.**
+
+## 18. WP-032 (2026-12-28): dependency upgrades for the WP-023 audit findings
+
+**Status:** implemented and verified locally. **NOT COMMITTED.**
+**Report:** [EXECUTION_032_dependency-upgrades.md](EXECUTION_REPORTS/EXECUTION_032_dependency-upgrades.md)
+(`evidence/WP032/`). Approved by the owner ("go with WP-032"); network for this stage: PyPI
+metadata, downloads of the upgraded packages into throwaway venvs, one pip-audit run.
+
+- **D-087 — langgraph stack in WP-032.** *Approved by the owner (2026-12-28), recommended answer.*
+  langgraph 0.2.76 → 1.2.25 (with langgraph-checkpoint, langgraph-sdk, langchain-core through its
+  metadata). The code uses only `StateGraph`/`END`; a new graph test builds and runs the real
+  graph with stub nodes.
+- **D-088 — IDs with no published fix.** *Approved by the owner (2026-12-28), recommended answer.*
+  They stay on `.github/pip-audit-known.txt` with a reason and date, re-checked at each audit;
+  replacing deep-translator would change multilingual detection (Workstream A) and needs its own
+  package. After the upgrades only PYSEC-2022-252 (deep-translator) remains of them.
+- **Done:** fastapi 0.162.5, starlette 1.7.0 (explicit), PyJWT 2.15.1, pymongo 4.18.3, requests
+  2.34.2 (also the Space), python-dotenv 1.2.5, langgraph 1.2.25, soupsieve ≥4.0.0 on Python
+  ≥3.11.5. Versions are the newest supporting Python 3.10 (CI matrix floor). Accepted list 50 → 2
+  IDs. Route-matrix test made compatible with FastAPI 0.162's included-router wrappers.
+- **Verified:** pip-audit on the CI platform set: 74 findings → 1. CI-target resolves (3.10,
+  3.11.5) succeed. Suite on the new pins: 1,865 tests, 1 load-related timing failure (passes 3/3
+  alone; same flake on the old pins). 3/3 mutations caught. Canonical eval: counts match, 11/11 records byte-identical to BL-0002;
+  the same eval with the upgraded packages layered over `failure-engine`: also 11/11 byte-identical.
+- **Residual:** Python 3.10 installs keep orjson (4 IDs) and soupsieve (3 IDs); `pyproject.toml`
+  `[server]`/`[fastapi]` floors unchanged.
+- **Decision numbers.** D-069 to D-075, D-077, D-079 to D-081, D-084 and D-085 stay reserved as
+  proposals. **Next free number: D-089.**

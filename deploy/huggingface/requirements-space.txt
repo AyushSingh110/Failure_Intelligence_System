@@ -26,4 +26,6 @@ joblib==1.4.2
 deep-translator==1.11.4
 langdetect==1.0.9
 
-requests==2.32.3
+requests==2.34.2
+# Through deep-translator -> beautifulsoup4; fixed releases need Python >=3.11.5 (WP-032).
+soupsieve>=4.0.0; python_full_version >= "3.11.5"
