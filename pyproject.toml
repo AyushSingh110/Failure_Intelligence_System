@@ -71,7 +71,7 @@ ml = [
     "joblib>=1.3",
     "pandas>=2.0",
     "onnxruntime>=1.17",
-    "tokenizers>=0.20",
+    "tokenizers>=0.20,<1.0",
 ]
 # Reference implementation. Pulls torch (1.3-4.7 GB). Only needed to reproduce
 # the original embeddings or to run the ONNX equivalence check.
@@ -96,7 +96,7 @@ all = [
     "joblib>=1.3",
     "pandas>=2.0",
     "onnxruntime>=1.17",
-    "tokenizers>=0.20",
+    "tokenizers>=0.20,<1.0",
     "openai>=1.0",
     "anthropic>=0.25",
 ]

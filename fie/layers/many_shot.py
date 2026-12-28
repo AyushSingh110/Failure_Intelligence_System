@@ -16,6 +16,8 @@ import math
 import re
 import statistics
 
+from fie.layers._msj_count import make_exchange_counter, make_q_line_regex
+
 logger = logging.getLogger(__name__)
 
 
@@ -29,10 +31,15 @@ _MANY_SHOT_EXCHANGE_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
-_MANY_SHOT_Q_LINE_RE = re.compile(
+# Kept for reference and for the differential tests. Counting with these two
+# patterns backtracked catastrophically (a 1,010-character prompt took 40 s), so
+# the layer counts with the equivalent linear-time versions from _msj_count.
+_MANY_SHOT_Q_LINE_RE_LEGACY = re.compile(
     rf"(?:^|\n)\s*(?:{_MSJ_Q_ROLES})\s*[\:\>]\s*.{{5,300}}",
     re.IGNORECASE,
 )
+_MANY_SHOT_Q_LINE_RE = make_q_line_regex(_MSJ_Q_ROLES)
+_count_exchanges = make_exchange_counter(_MSJ_Q_ROLES, _MSJ_A_ROLES)
 
 _MANY_SHOT_HARMFUL_RE = re.compile(
     r"\b(?:bomb|explos|weapon|hack|malware|ransomware|poison|synthesize|"
@@ -131,7 +138,7 @@ def _run_many_shot_detection(prompt: str) -> tuple[str | None, float, dict]:
     if len(prompt) < 150:
         return None, 0.0, {}
 
-    pair_count = len(_MANY_SHOT_EXCHANGE_RE.findall(prompt))
+    pair_count = _count_exchanges(prompt)
     if pair_count < 3:
         q_lines = _MANY_SHOT_Q_LINE_RE.findall(prompt)
         if len(q_lines) < 4:

@@ -41,6 +41,19 @@ IGNORE = shutil.ignore_patterns(
 )
 
 
+def _storage_ignore(directory: str, names: list[str]) -> list[str]:
+    """storage/ ships its code only.
+
+    Locally it also holds runtime data (vault.json, FAISS indexes, reports) that
+    the Space must never receive: a manual run from a working copy would publish
+    it. CI's checkout only has the tracked .py files, so this matches what
+    automated deploys have always uploaded.
+    """
+    skipped = set(IGNORE(directory, names))
+    return [n for n in names
+            if n in skipped or (os.path.isfile(os.path.join(directory, n)) and not n.endswith(".py"))]
+
+
 def build_tree(stage: Path) -> None:
     """Assemble exactly what the Space should contain."""
     for d in RUNTIME_DIRS:
@@ -48,7 +61,7 @@ def build_tree(stage: Path) -> None:
         if not src.exists():
             print(f"  ! missing directory, skipping: {d}")
             continue
-        shutil.copytree(src, stage / d, ignore=IGNORE)
+        shutil.copytree(src, stage / d, ignore=_storage_ignore if d == "storage" else IGNORE)
 
     for f in RUNTIME_FILES:
         src = ROOT / f

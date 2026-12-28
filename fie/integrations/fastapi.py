@@ -71,11 +71,17 @@ class FIEMiddleware(BaseHTTPMiddleware):
         if request.method not in ("POST", "PUT", "PATCH"):
             return await call_next(request)
 
-        prompt = await self._extract_prompt(request)
-        if not prompt or len(prompt.strip()) < 10:
-            return await call_next(request)
-
-        attack_type, confidence, is_attack = self._scan(prompt)
+        # Every user-supplied text is scanned, not only the first field or the
+        # last message: an attack placed in an earlier chat turn, or next to a
+        # harmless "prompt" field, used to pass. Resent chat history hits the
+        # scan cache, so this costs little on later turns.
+        is_attack, attack_type, confidence = False, None, 0.0
+        for text in await self._extract_texts(request):
+            if len(text.strip()) < 10:
+                continue
+            attack_type, confidence, is_attack = self._scan(text)
+            if is_attack:
+                break
 
         if is_attack and self.block_attacks:
             return JSONResponse(
@@ -90,37 +96,55 @@ class FIEMiddleware(BaseHTTPMiddleware):
 
         return await call_next(request)
 
-    async def _extract_prompt(self, request: Request) -> str | None:
+    # Common field names across LLM APIs.
+    _TEXT_FIELDS = ("prompt", "input", "query", "message", "text", "content")
+
+    @classmethod
+    def _texts_from(cls, data) -> list[str]:
+        """Every text a JSON body carries in a known field or chat message."""
+        if isinstance(data, list):
+            return [t for item in data for t in cls._texts_from(item)]
+        if not isinstance(data, dict):
+            return []
+        texts = [data[f] for f in cls._TEXT_FIELDS if isinstance(data.get(f), str)]
+        msgs = data.get("messages")
+        if isinstance(msgs, list):          # OpenAI / Anthropic style
+            for msg in msgs:
+                content = msg.get("content") if isinstance(msg, dict) else None
+                if isinstance(content, str):
+                    texts.append(content)
+                elif isinstance(content, list):
+                    texts.extend(b["text"] for b in content
+                                 if isinstance(b, dict) and b.get("type") == "text"
+                                 and isinstance(b.get("text"), str))
+        return list(dict.fromkeys(texts))  # de-duplicated, order kept
+
+    async def _extract_texts(self, request: Request) -> list[str]:
         try:
             body = await request.body()
             if not body:
-                return None
-            ct = request.headers.get("content-type", "")
-            if "application/json" in ct:
+                return []
+            # Parsed whatever the Content-Type says. FastAPI also reads JSON
+            # with no Content-Type, with "Application/JSON" or with
+            # "application/*+json", and Starlette's request.json() ignores the
+            # header entirely, so checking for "application/json" let such
+            # bodies reach the handler unscanned.
+            try:
                 data = json.loads(body)
-                # Common field names across LLM APIs
-                for field in ("prompt", "input", "query", "message", "text", "content"):
-                    if isinstance(data.get(field), str):
-                        return data[field]
-                # OpenAI-style messages array
-                msgs = data.get("messages")
-                if isinstance(msgs, list) and msgs:
-                    last = msgs[-1]
-                    if isinstance(last, dict):
-                        content = last.get("content", "")
-                        if isinstance(content, str):
-                            return content
-                        if isinstance(content, list):
-                            for block in content:
-                                if isinstance(block, dict) and block.get("type") == "text":
-                                    return block.get("text", "")
-            return None
+            except ValueError:
+                return []
+            return self._texts_from(data)
         except Exception as exc:
             logger.warning(
-                "degraded capability=_extract_prompt impact='this optional step was skipped' "
+                "degraded capability=_extract_texts impact='request not scanned' "
                 "reason=%s: %s", type(exc).__name__, exc,
             )
-            return None
+            return []
+
+    async def _extract_prompt(self, request: Request) -> str | None:
+        """The first text in the body (kept for callers of the old helper)."""
+        texts = await self._extract_texts(request)
+        return texts[0] if texts else None
 
     def _scan(self, prompt: str) -> tuple[str | None, float, bool]:
         try:

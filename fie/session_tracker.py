@@ -1,5 +1,6 @@
 from __future__ import annotations
 import hashlib
+import json
 import os
 import threading
 import time
@@ -235,6 +236,36 @@ class SessionTracker:
 
 # ── Redis-backed tracker for multi-instance deployments ──────────────────────
 
+# Sessions are stored in Redis as JSON, never pickle: unpickling runs code, so
+# anyone able to write to the Redis instance (shared, or without a password)
+# could otherwise execute code in every process that reads a session.
+_TURN_FIELDS = ("prompt_hash", "attack_type", "confidence", "is_attack", "is_uncertain", "ts")
+
+
+def _session_to_json(session: _Session) -> str:
+    return json.dumps({
+        "session_id": session.session_id,
+        "last_seen": session.last_seen,
+        "turns": [{f: getattr(t, f) for f in _TURN_FIELDS} for t in session.turns],
+    })
+
+
+def _session_from_json(raw: bytes | str, session_id: str) -> _Session:
+    data = json.loads(raw)
+    turns = deque(
+        (TurnRecord(
+            prompt_hash=str(t["prompt_hash"]),
+            attack_type=None if t.get("attack_type") is None else str(t["attack_type"]),
+            confidence=float(t["confidence"]),
+            is_attack=bool(t["is_attack"]),
+            is_uncertain=bool(t.get("is_uncertain", False)),
+            ts=float(t["ts"]),
+        ) for t in data.get("turns", [])[-_MAX_TURNS_PER_SESSION:]),
+        maxlen=_MAX_TURNS_PER_SESSION,
+    )
+    return _Session(session_id=session_id, turns=turns, last_seen=float(data.get("last_seen", time.monotonic())))
+
+
 class RedisSessionTracker(SessionTracker):
     """
     Drop-in replacement for SessionTracker that persists session state in Redis.
@@ -277,10 +308,9 @@ class RedisSessionTracker(SessionTracker):
         if self._redis is None:
             return self._sessions.get(session_id, _Session(session_id=session_id))
         try:
-            import pickle
             raw = self._redis.get(self._key(session_id))
             if raw:
-                return pickle.loads(raw)  # noqa: S301
+                return _session_from_json(raw, session_id)
         except Exception as exc:
             logger.warning(
                 "degraded capability=_load_session impact='this optional step was skipped' "
@@ -293,11 +323,10 @@ class RedisSessionTracker(SessionTracker):
         if self._redis is None:
             return
         try:
-            import pickle
             self._redis.setex(
                 self._key(session.session_id),
                 int(_SESSION_TTL_SECS),
-                pickle.dumps(session),
+                _session_to_json(session),
             )
         except Exception as exc:
             logger.warning(

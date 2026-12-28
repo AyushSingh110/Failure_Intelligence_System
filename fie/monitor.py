@@ -419,4 +419,6 @@ def _fire_slack_alert(
         _requests.post(webhook_url, json=message, timeout=5)
         logger.info("[FIE] Slack alert sent for %s failure", archetype)
     except Exception as exc:
-        logger.warning("[FIE] Failed to send Slack alert: %s", exc)
+        # Type only: a requests error message can contain the webhook URL, and
+        # a Slack webhook URL is itself the credential.
+        logger.warning("[FIE] Failed to send Slack alert: %s", type(exc).__name__)

@@ -20,8 +20,26 @@ Failure_Intelligence_System
 htmlcov
 .coverage
 
-# Environment files should be provided by Cloud Run, not baked into the image.
+# Environment files are provided by the host, never baked into the image.
 .env
+.env.*
+**/.env
+**/.env.*
+
+# Local and confidential material. `COPY . .` would otherwise put it in any
+# image built from a working copy (it is git-ignored, so CI never has it).
+worklog
+CLAUDE.md
+data
+notebooks
+paper
+research
+results
+evals/runs
+storage/*.json
+storage/*.index
+storage/*.meta
+*.log
 
 # Windows virtualenv / editor noise.
 Thumbs.db

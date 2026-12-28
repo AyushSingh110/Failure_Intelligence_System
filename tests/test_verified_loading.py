@@ -903,7 +903,9 @@ def test_model_deserialization_happens_only_in_the_verified_loader():
         calls = _deserializer_calls(path.read_text(encoding="utf-8"))
         if calls:
             found[path.relative_to(ROOT).as_posix()] = calls
-    assert found.pop(SESSION_DATA, None) == ["pickle.loads"], "session data: exactly the one known call"
+    # The session store's pickle.loads was the one known exception; since the
+    # 2026-12-28 security review it stores JSON, so there must be none left.
+    assert found.pop(SESSION_DATA, None) is None, "session data must not be unpickled"
     assert found == {VERIFIED_LOADER: ["joblib.load"]}
 
 

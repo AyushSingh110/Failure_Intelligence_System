@@ -216,10 +216,19 @@ const batchError = message => ({
   fie_status: 'ERROR', reason: message, agreement: '—', entropy: '—', latency_ms: '—', fie_response: '',
 })
 
+// Quote every cell, and neutralise spreadsheet formulas: prompts and model
+// responses are untrusted text, and a cell such as =HYPERLINK(...) would run
+// when the export is opened in Excel or Sheets. A leading apostrophe keeps it text.
+function csvCell(value) {
+  let text = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
+  return `"${text.replace(/"/g, '""')}"`
+}
+
 function downloadCSV(rows, filename) {
   if (!rows.length) return
   const keys = Object.keys(rows[0])
-  const lines = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] || '').replace(/"/g, '""')}"`).join(','))]
+  const lines = [keys.map(csvCell).join(','), ...rows.map(r => keys.map(k => csvCell(r[k])).join(','))]
   const blob = new Blob([lines.join('\n')], { type: 'text/csv' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)

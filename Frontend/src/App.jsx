@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { isLoggedIn } from './lib/auth'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -17,10 +16,10 @@ import TermsPage      from './pages/TermsPage'
 import Layout         from './components/Layout'
 
 function Protected({ children }) {
-  const [authed, setAuthed] = useState(() => isLoggedIn())
-  useEffect(() => { setAuthed(isLoggedIn()) }, [])
-  if (authed === null) return null
-  return authed
+  // Read on every render: the session lives in localStorage, so there is no
+  // state to keep in sync (the old copy-into-state-then-effect did the same
+  // check twice and cost an extra render).
+  return isLoggedIn()
     ? <Layout>{children}</Layout>
     : <Navigate to="/login" replace />
 }

@@ -57,8 +57,15 @@ export default function LoginPage() {
 
   // handle Google OAuth callback
   useEffect(() => {
-    const code = parseGoogleCallback()
-    if (!code || authAttempted.current) return
+    if (authAttempted.current) return
+    const { code, error: callbackError } = parseGoogleCallback()
+    if (callbackError) {
+      authAttempted.current = true
+      window.history.replaceState(null, '', window.location.pathname)
+      setError(callbackError)
+      return
+    }
+    if (!code) return
     authAttempted.current = true
     const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
     const redirectUri = getGoogleRedirectUri()
