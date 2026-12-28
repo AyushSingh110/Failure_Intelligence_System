@@ -9,6 +9,7 @@ import {
   isLoggedIn,
 } from '../lib/auth'
 import { FieGlyph } from '../components/Sidebar'
+import Noise from '../components/bits/Noise'
 
 const PERKS = [
   { icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', label: 'Your scan history, with every layer score' },
@@ -137,6 +138,7 @@ export default function LoginPage() {
         }
       `}</style>
 
+      <Noise fixed opacity={0.05} fps={0} blendMode="overlay" contrast={0.5} zIndex={60} />
       <aside className="login-aside">
         <Link to="/" className="login-brand" aria-label="FIE home">
           <FieGlyph />

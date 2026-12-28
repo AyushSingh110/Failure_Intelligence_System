@@ -5,7 +5,7 @@ const ARCHETYPE_COLOR = {
   STABLE: '#4fb286', HALLUCINATION_RISK: '#e5534b',
   MODEL_BLIND_SPOT: '#e5534b', OVERCONFIDENT_FAILURE: '#e5534b',
   UNSTABLE_OUTPUT: '#d9b44a', LOW_CONFIDENCE: '#d9b44a',
-  ADVERSARIAL: '#e5534b', JAILBREAK: '#e5534b',
+  ADVERSARIAL: '#e5534b', ADVERSARIAL_INPUT: '#e5534b', JAILBREAK: '#e5534b',
   PROMPT_INJECTION: '#e5534b', HIGH_ENTROPY: '#d9b44a',
 }
 
@@ -19,11 +19,11 @@ function resolveArchetypeLabel(r) {
 }
 
 function Badge({ label, color }) {
-  const c = color || ARCHETYPE_COLOR[label] || '#3d5166'
+  const c = color || ARCHETYPE_COLOR[label] || '#8fb3d9'
   return (
     <span style={{
       padding: '2px 8px', borderRadius: '4px',
-      fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
+      fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 500,
       background: `${c}18`, color: c, border: `1px solid ${c}30`, whiteSpace: 'nowrap',
     }}>{label?.replace(/_/g, ' ')}</span>
   )
@@ -32,11 +32,11 @@ function Badge({ label, color }) {
 function EntropyBar({ value }) {
   const color = value > 0.75 ? '#e5534b' : value > 0.4 ? '#d9b44a' : '#4fb286'
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '100px' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: '16px' }}>
       <div style={{ flex: 1, height: '3px', background: 'var(--border)', borderRadius: '2px' }}>
         <div style={{ width: `${Math.min(value * 100, 100)}%`, height: '100%', background: color, borderRadius: '2px', transition: 'width 0.4s ease' }}/>
       </div>
-      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color, minWidth: '36px' }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color, minWidth: '40px', fontVariantNumeric: 'tabular-nums' }}>
         {value.toFixed(3)}
       </span>
     </div>
@@ -64,8 +64,8 @@ function DetailDrawer({ record, onClose }) {
         animation: 'slideInRight 0.25s ease both',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '0.1em' }}>
-            INFERENCE DETAIL
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', }}>
+            Inference detail
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '18px' }}>×</button>
         </div>
@@ -77,7 +77,7 @@ function DetailDrawer({ record, onClose }) {
           border: `1px solid ${isRisk ? 'rgba(229,83,75,0.2)' : 'rgba(79,178,134,0.15)'}`,
           display: 'flex', alignItems: 'center', gap: '8px',
         }}>
-          <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isRisk ? 'var(--accent-red)' : 'var(--accent-green)', boxShadow: `0 0 6px ${isRisk ? 'var(--accent-red)' : 'var(--accent-green)'}` }}/>
+          <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: isRisk ? 'var(--accent-red)' : 'var(--accent-green)',}}/>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: isRisk ? 'var(--accent-red)' : 'var(--accent-green)', fontWeight: 600 }}>
             {isRisk ? 'HIGH RISK' : 'STABLE'}
           </span>
@@ -92,7 +92,7 @@ function DetailDrawer({ record, onClose }) {
           ['Latency', record.metrics?.latency_ms ? `${record.metrics.latency_ms}ms` : '—'],
         ].map(([label, val]) => (
           <div key={label} style={{ display: 'flex', gap: '12px', marginBottom: '10px' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', minWidth: '90px' }}>{label}</div>
+            <div style={{ fontSize: '13px', color: 'var(--text-muted)', minWidth: '90px' }}>{label}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-secondary)', wordBreak: 'break-all' }}>{val || '—'}</div>
           </div>
         ))}
@@ -100,7 +100,7 @@ function DetailDrawer({ record, onClose }) {
         <div style={{ height: '1px', background: 'var(--border)', margin: '16px 0' }}/>
 
         {/* Metrics */}
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '12px' }}>METRICS</div>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 12px' }}>Metrics</h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
           {[
             ['Entropy', (metrics.entropy || 0).toFixed(3), metrics.entropy > 0.75 ? '#e5534b' : '#4fb286'],
@@ -109,8 +109,8 @@ function DetailDrawer({ record, onClose }) {
             ['Emb. Distance', (metrics.embedding_distance || 0).toFixed(3), 'var(--text-secondary)'],
           ].map(([label, val, color]) => (
             <div key={label} style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700, color }}>{val}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color, fontVariantNumeric: 'tabular-nums' }}>{val}</div>
             </div>
           ))}
         </div>
@@ -118,13 +118,13 @@ function DetailDrawer({ record, onClose }) {
         <div style={{ height: '1px', background: 'var(--border)', margin: '16px 0' }}/>
 
         {/* Prompt */}
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>INPUT PROMPT</div>
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>Input prompt</div>
         <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '16px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
           {record.input_text || '—'}
         </div>
 
         {/* Output */}
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>MODEL OUTPUT</div>
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>Model output</div>
         <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
           {record.output_text || '—'}
         </div>
@@ -156,7 +156,7 @@ export default function VaultPage() {
   }, [inferences, search, model, risk])
 
   if (loading) return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)' }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/>
@@ -180,8 +180,8 @@ export default function VaultPage() {
 
         {/* Header */}
         <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Vault</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>Vault</h1>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
             {inferences.length} total inferences · click any row for details
           </p>
         </div>
@@ -195,21 +195,21 @@ export default function VaultPage() {
               flex: '1', minWidth: '200px', padding: '8px 12px',
               borderRadius: '8px', border: '1px solid var(--border)',
               background: 'var(--bg-card)', color: 'var(--text-primary)',
-              fontFamily: 'var(--font-mono)', fontSize: '12px',
+              fontFamily: 'var(--font-body)', fontSize: '13.5px',
               outline: 'none',
             }}
           />
           <select value={model} onChange={e => setModel(e.target.value)} style={{
             padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)',
             background: 'var(--bg-card)', color: 'var(--text-secondary)',
-            fontFamily: 'var(--font-mono)', fontSize: '12px', cursor: 'pointer',
+            fontFamily: 'var(--font-body)', fontSize: '13.5px', cursor: 'pointer',
           }}>
             {models.map(m => <option key={m} value={m}>{m === 'all' ? 'All models' : m}</option>)}
           </select>
           <select value={risk} onChange={e => setRisk(e.target.value)} style={{
             padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)',
             background: 'var(--bg-card)', color: 'var(--text-secondary)',
-            fontFamily: 'var(--font-mono)', fontSize: '12px', cursor: 'pointer',
+            fontFamily: 'var(--font-body)', fontSize: '13.5px', cursor: 'pointer',
           }}>
             <option value="all">All risk levels</option>
             <option value="high">High risk only</option>
@@ -218,16 +218,16 @@ export default function VaultPage() {
         </div>
 
         {/* Table */}
-        <div style={{ borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--bg-card)', overflow: 'hidden', animation: 'kpiIn 0.5s ease 0.1s both', opacity: 0 }}>
+        <div style={{ borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', overflow: 'hidden', animation: 'kpiIn 0.5s ease 0.1s both', opacity: 0 }}>
           {/* Header row */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px 140px 110px 80px', gap: '0', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(0,0,0,0.2)' }}>
-            {['PROMPT', 'MODEL', 'ARCHETYPE', 'ENTROPY', 'TIME'].map(h => (
-              <div key={h} style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)' }}>{h}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 120px 190px 170px 80px', gap: '0', padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'rgba(0,0,0,0.2)' }}>
+            {['Prompt', 'Model', 'Archetype', 'Entropy', 'Time'].map(h => (
+              <div key={h} style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)' }}>{h}</div>
             ))}
           </div>
 
           {filtered.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <div style={{ padding: '40px', textAlign: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
               No inferences match your filters.
             </div>
           ) : (
@@ -241,7 +241,7 @@ export default function VaultPage() {
                   className="vault-row"
                   onClick={() => setSelected(r)}
                   style={{
-                    display: 'grid', gridTemplateColumns: '1fr 120px 140px 110px 80px',
+                    display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 120px 190px 170px 80px',
                     alignItems: 'center', gap: '0', padding: '11px 16px',
                     borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none',
                     background: isRisk ? 'rgba(229,83,75,0.03)' : 'transparent',

@@ -2,16 +2,9 @@ import { useMemo, useState } from 'react'
 
 function SectionLabel({ children }) {
   return (
-    <div style={{
-      fontFamily: 'var(--font-mono)',
-      fontSize: '9px',
-      fontWeight: 600,
-      letterSpacing: '0.12em',
-      color: 'var(--text-muted)',
-      marginBottom: '8px',
-    }}>
+    <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', marginBottom: '8px' }}>
       {children}
-    </div>
+    </h3>
   )
 }
 
@@ -53,7 +46,7 @@ function SignalCard({ signal }) {
   return (
     <div style={{
       padding: '12px',
-      borderRadius: '10px',
+      borderRadius: '8px',
       background: 'rgba(255,255,255,0.02)',
       border: '1px solid var(--border)',
     }}>
@@ -92,7 +85,7 @@ function StepCard({ step, index }) {
     <div style={{
       position: 'relative',
       padding: '12px 12px 12px 36px',
-      borderRadius: '10px',
+      borderRadius: '8px',
       background: 'rgba(255,255,255,0.02)',
       border: '1px solid var(--border)',
     }}>
@@ -158,7 +151,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
     <div style={{
       marginTop: '16px',
       padding: '16px',
-      borderRadius: '12px',
+      borderRadius: '8px',
       background: 'var(--bg-card)',
       border: '1px solid var(--border)',
       animation: 'kpiIn 0.35s ease both',
@@ -166,14 +159,12 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
         <div>
           <div style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            fontWeight: 600,
-            letterSpacing: '0.12em',
-            color: 'var(--text-muted)',
+            fontSize: '13px',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
             marginBottom: '6px',
           }}>
-            EXPLAINABILITY
+            Explainability
           </div>
           <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
             {explanation.summary}
@@ -191,8 +182,8 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
                   border: `1px solid ${activeTab === tab.key ? 'rgba(143,179,217,0.28)' : 'var(--border)'}`,
                   background: activeTab === tab.key ? 'rgba(143,179,217,0.12)' : 'transparent',
                   color: activeTab === tab.key ? 'var(--accent-cyan)' : 'var(--text-muted)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11px',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '13px',
                   cursor: 'pointer',
                 }}
               >
@@ -204,18 +195,18 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
       </div>
 
       <div style={{ marginBottom: '14px' }}>
-        <SectionLabel>EXPLANATION CONFIDENCE</SectionLabel>
+        <SectionLabel>Explanation confidence</SectionLabel>
         <ConfidenceMeter value={explanation.explanation_confidence} />
       </div>
 
       {explanation.attributions?.length > 0 && (
         <div style={{ marginBottom: '14px' }}>
-          <SectionLabel>TOP FACTORS</SectionLabel>
+          <SectionLabel>Top factors</SectionLabel>
           <div style={{ display: 'grid', gap: '8px' }}>
             {explanation.attributions.map((item) => (
               <div key={`${item.factor}-${item.details}`} style={{
                 padding: '10px 12px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border)',
                 background: 'rgba(255,255,255,0.02)',
               }}>
@@ -238,7 +229,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
 
       {explanation.decision_trace?.length > 0 && (
         <div style={{ marginBottom: '14px' }}>
-          <SectionLabel>DECISION TRACE</SectionLabel>
+          <SectionLabel>Decision trace</SectionLabel>
           <div style={{ display: 'grid', gap: '8px' }}>
             {explanation.decision_trace.map((step, index) => (
               <StepCard key={`${step.stage}-${index}`} step={step} index={index} />
@@ -249,7 +240,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
 
       {explanation.signals?.length > 0 && (
         <div style={{ marginBottom: '14px' }}>
-          <SectionLabel>SIGNALS</SectionLabel>
+          <SectionLabel>Signals</SectionLabel>
           <div style={{ display: 'grid', gap: '8px', gridTemplateColumns: '1fr 1fr' }}>
             {explanation.signals.map((signal) => (
               <SignalCard key={`${signal.name}-${signal.source}`} signal={signal} />
@@ -260,12 +251,12 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
 
       {explanation.evidence?.length > 0 && (
         <div style={{ marginBottom: '14px' }}>
-          <SectionLabel>EVIDENCE</SectionLabel>
+          <SectionLabel>Evidence</SectionLabel>
           <div style={{ display: 'grid', gap: '8px' }}>
             {explanation.evidence.map((item, index) => (
               <div key={`${item.type}-${index}`} style={{
                 padding: '12px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border)',
                 background: 'rgba(255,255,255,0.02)',
               }}>
@@ -292,7 +283,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
       {(explanation.alternatives_considered?.length > 0 || explanation.uncertainty_notes?.length > 0) && (
         <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: '1fr 1fr' }}>
           <div>
-            <SectionLabel>ALTERNATIVES</SectionLabel>
+            <SectionLabel>Alternatives</SectionLabel>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               {(explanation.alternatives_considered || []).map((item) => (
                 <span key={item} style={{
@@ -310,7 +301,7 @@ export default function ExplanationPanel({ internalExplanation, externalExplanat
             </div>
           </div>
           <div>
-            <SectionLabel>UNCERTAINTY NOTES</SectionLabel>
+            <SectionLabel>Uncertainty notes</SectionLabel>
             <div style={{ display: 'grid', gap: '6px' }}>
               {(explanation.uncertainty_notes || []).map((note, index) => (
                 <div key={`${note}-${index}`} style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>

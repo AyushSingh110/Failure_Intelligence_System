@@ -16,7 +16,7 @@ function CopyButton({ text }) {
       padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border)',
       background: copied ? 'rgba(79,178,134,0.1)' : 'var(--bg-hover)',
       color: copied ? 'var(--accent-green)' : 'var(--text-muted)',
-      fontFamily: 'var(--font-mono)', fontSize: '11px',
+      fontFamily: 'var(--font-body)', fontSize: '13px',
       cursor: 'pointer', transition: 'all 0.15s ease', flexShrink: 0,
     }}>
       {copied ? '✓ Copied' : 'Copy'}
@@ -27,13 +27,9 @@ function CopyButton({ text }) {
 function Section({ title, children }) {
   return (
     <div style={{ marginBottom: '32px' }}>
+      <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', marginBottom: '12px' }}>{title}</h2>
       <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '10px',
-        fontWeight: 600, letterSpacing: '0.15em', color: 'var(--text-muted)',
-        marginBottom: '12px', textTransform: 'uppercase',
-      }}>{title}</div>
-      <div style={{
-        borderRadius: '12px', border: '1px solid var(--border)',
+        borderRadius: '8px', border: '1px solid var(--border)',
         background: 'var(--bg-card)', overflow: 'hidden',
       }}>{children}</div>
     </div>
@@ -127,10 +123,10 @@ export default function SettingsPage() {
 
         {/* Header */}
         <div style={{ marginBottom: '28px', animation: 'kpiIn 0.5s ease both' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
             Settings
           </h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
             Manage your account, API key, and integration.
           </p>
         </div>
@@ -141,9 +137,9 @@ export default function SettingsPage() {
             <div style={{ padding: '18px', display: 'flex', alignItems: 'center', gap: '14px', borderBottom: '1px solid var(--border)' }}>
               <div style={{
                 width: '44px', height: '44px', borderRadius: '50%', flexShrink: 0,
-                background: 'linear-gradient(135deg, var(--accent-cyan), var(--accent-green))',
+                background: 'var(--bg-elevated)', border: '1px solid var(--border-bright)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 700, color: '#0d1117',
+                fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)',
               }}>{initials}</div>
               <div>
                 <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>{name}</div>
@@ -152,7 +148,7 @@ export default function SettingsPage() {
               <div style={{ marginLeft: 'auto' }}>
                 <span style={{
                   padding: '3px 10px', borderRadius: '20px',
-                  fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 700,
+                  fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
                   background: isAdmin ? 'rgba(248,81,73,0.12)' : 'rgba(88,166,255,0.1)',
                   color: isAdmin ? 'var(--accent-red)' : 'var(--accent-cyan)',
                   border: `1px solid ${isAdmin ? 'rgba(248,81,73,0.25)' : 'rgba(88,166,255,0.2)'}`,
@@ -165,21 +161,21 @@ export default function SettingsPage() {
 
         {/* API Key */}
         <div style={{ animation: 'kpiIn 0.5s ease 0.1s both' }}>
-          <Section title="API Key">
+          <Section title="API key">
             <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Your API Key</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Your API key</div>
                 <button
                   onClick={() => setShowKey(k => !k)}
                   style={{
                     background: 'none', border: 'none', cursor: 'pointer',
-                    fontFamily: 'var(--font-mono)', fontSize: '10px',
+                    fontFamily: 'var(--font-body)', fontSize: '13px',
                     color: 'var(--text-muted)', padding: '2px 6px',
                     transition: 'color 0.15s',
                   }}
                   onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-cyan)'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
-                >{showKey ? 'HIDE' : 'SHOW'}</button>
+                >{showKey ? 'Hide' : 'Show'}</button>
               </div>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '10px',
@@ -218,13 +214,13 @@ export default function SettingsPage() {
                     padding: '8px 16px', borderRadius: '8px',
                     border: '1px solid var(--border)',
                     background: 'transparent', color: 'var(--text-secondary)',
-                    fontFamily: 'var(--font-mono)', fontSize: '12px',
+                    fontFamily: 'var(--font-body)', fontSize: '12px',
                     cursor: 'pointer', transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-bright)'; e.currentTarget.style.color = 'var(--text-primary)' }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-secondary)' }}
                 >
-                  Regenerate API Key
+                  Regenerate API key
                 </button>
               ) : (
                 <div style={{
@@ -244,7 +240,7 @@ export default function SettingsPage() {
                         padding: '7px 14px', borderRadius: '7px',
                         border: '1px solid rgba(229,83,75,0.4)',
                         background: 'rgba(229,83,75,0.08)', color: 'var(--accent-red)',
-                        fontFamily: 'var(--font-mono)', fontSize: '12px',
+                        fontFamily: 'var(--font-body)', fontSize: '12px',
                         cursor: regen ? 'not-allowed' : 'pointer',
                         opacity: regen ? 0.6 : 1, transition: 'all 0.15s ease',
                       }}
@@ -263,7 +259,7 @@ export default function SettingsPage() {
                         padding: '7px 14px', borderRadius: '7px',
                         border: '1px solid var(--border)',
                         background: 'transparent', color: 'var(--text-muted)',
-                        fontFamily: 'var(--font-mono)', fontSize: '12px',
+                        fontFamily: 'var(--font-body)', fontSize: '12px',
                         cursor: 'pointer', transition: 'all 0.15s ease',
                       }}
                     >
@@ -278,9 +274,9 @@ export default function SettingsPage() {
 
         {/* SDK Quick Start */}
         <div style={{ animation: 'kpiIn 0.5s ease 0.15s both' }}>
-          <Section title="Quick Start — Connect Your LLM">
+          <Section title="Connect your LLM">
             <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>Step 1 — Install SDK</div>
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>1. Install the SDK</div>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '10px',
                 padding: '10px 14px', borderRadius: '8px',
@@ -293,7 +289,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div style={{ padding: '16px 18px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>Step 2 — Wrap your LLM</div>
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>2. Wrap your LLM call</div>
               <div style={{ position: 'relative' }}>
                 <pre style={{
                   margin: 0, padding: '14px', borderRadius: '8px',
@@ -321,19 +317,18 @@ def call_your_llm(prompt: str) -> str:
 
         {/* Modes */}
         <div style={{ animation: 'kpiIn 0.5s ease 0.2s both' }}>
-          <Section title="Monitor Modes">
+          <Section title="Monitor modes">
             {[
-              { mode: 'monitor', color: 'var(--accent-cyan)',  title: 'Background monitoring', desc: 'User gets answer instantly. FIE checks in background. Best for speed.' },
-              { mode: 'correct', color: 'var(--accent-green)', title: 'Real-time correction',   desc: 'FIE fixes answer before returning. Best for accuracy. ~2-3s overhead.', last: true },
+              { mode: 'monitor', color: 'var(--accent-cyan)',  title: 'Background check', desc: 'Your user gets the answer straight away; FIE checks it in the background.' },
+              { mode: 'correct', color: 'var(--accent-green)', title: 'Wait for the verdict', desc: 'FIE checks before the call returns. The original answer is always returned; a suggested correction is only reported.', last: true },
             ].map(({ mode, color, title, desc, last }) => (
               <div key={mode} style={{
                 padding: '14px 18px',
                 borderBottom: last ? 'none' : '1px solid var(--border)',
-                borderLeft: `3px solid ${color}`,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                   <code style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color }}>{`mode="${mode}"`}</code>
-                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>— {title}</span>
+                  <span style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: 500 }}>{title}</span>
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{desc}</div>
               </div>
@@ -351,7 +346,7 @@ def call_your_llm(prompt: str) -> str:
                   padding: '8px 16px', borderRadius: '8px',
                   border: '1px solid rgba(229,83,75,0.3)',
                   background: 'rgba(229,83,75,0.06)', color: 'var(--accent-red)',
-                  fontFamily: 'var(--font-mono)', fontSize: '12px',
+                  fontFamily: 'var(--font-body)', fontSize: '12px',
                   cursor: 'pointer', transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(229,83,75,0.12)'}

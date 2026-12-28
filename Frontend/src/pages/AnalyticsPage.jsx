@@ -29,37 +29,28 @@ function deriveArchetype(record) {
   return 'STABLE'
 }
 
-function StatCard({ label, value, sub, color, delay = 0 }) {
+function StatCard({ label, value, sub, delay = 0 }) {
   return (
     <div style={{
-      padding: '18px 20px', borderRadius: '12px',
+      padding: '18px 20px', borderRadius: '8px',
       background: 'var(--bg-card)', border: '1px solid var(--border)',
       animation: `kpiIn 0.5s ease ${delay}ms both`,
       position: 'relative', overflow: 'hidden',
       transition: 'border-color 0.2s, box-shadow 0.2s',
     }}
-    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-bright)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)' }}
-    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none' }}
+    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-bright)' }}
+    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)' }}
     >
       <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '2px',
-        background: color, opacity: 0.8,
-      }}/>
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '56px',
-        background: `linear-gradient(180deg, ${color}0d 0%, transparent 100%)`,
-        pointerEvents: 'none',
-      }}/>
-      <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '9px',
-        fontWeight: 700, letterSpacing: '0.14em',
-        color: 'var(--text-muted)', marginBottom: '12px',
+        fontSize: '13px',
+        fontWeight: 500, 
+        color: 'var(--text-secondary)', marginBottom: '12px',
       }}>{label}</div>
       <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '28px',
-        fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '7px',
+        fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '28px',
+        fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '7px',
       }}>{value}</div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>{sub}</div>
+      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{sub}</div>
     </div>
   )
 }
@@ -86,11 +77,7 @@ function ChartTooltip({ active, payload, label }) {
 
 function SectionLabel({ children }) {
   return (
-    <div style={{
-      fontFamily: 'var(--font-mono)', fontSize: '10px',
-      fontWeight: 600, letterSpacing: '0.12em',
-      color: 'var(--text-muted)', marginBottom: '16px',
-    }}>{children}</div>
+    <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', marginBottom: '16px' }}>{children}</h2>
   )
 }
 
@@ -222,31 +209,31 @@ export default function AnalyticsPage() {
 
         {/* Header */}
         <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-          <h1 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px', }}>
             Analytics
           </h1>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', }}>
             Failure patterns, model health, and usage breakdown
           </p>
         </div>
 
         {/* KPI row */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-          <StatCard label="TOTAL INFERENCES"  value={kpis.total}                       sub="all time"              color="var(--accent-cyan)"  delay={0}   />
-          <StatCard label="HIGH RISK"          value={kpis.highRisk}                    sub={`${kpis.riskPct}% failure rate`} color={kpis.riskPct > 30 ? 'var(--accent-red)' : 'var(--accent-amber)'} delay={60}  />
-          <StatCard label="ATTACKS BLOCKED"    value={kpis.attacks}                     sub="adversarial prompts"   color={kpis.attacks > 0 ? 'var(--accent-red)' : 'var(--accent-green)'} delay={120} />
-          <StatCard label="AUTO-FIXES APPLIED" value={kpis.fixApplied}                  sub="corrections issued"    color="var(--accent-cyan)"  delay={180} />
+          <StatCard label="Total inferences"  value={kpis.total}                       sub="all time"              color="var(--accent-cyan)"  delay={0}   />
+          <StatCard label="High risk"          value={kpis.highRisk}                    sub={`${kpis.riskPct}% failure rate`} color={kpis.riskPct > 30 ? 'var(--accent-red)' : 'var(--accent-amber)'} delay={60}  />
+          <StatCard label="Attacks blocked"    value={kpis.attacks}                     sub="adversarial prompts"   color={kpis.attacks > 0 ? 'var(--accent-red)' : 'var(--accent-green)'} delay={120} />
+          <StatCard label="Correction proposals" value={kpis.fixApplied}                  sub="reported, never applied"    color="var(--accent-cyan)"  delay={180} />
         </div>
 
         {/* Usage quota (from /analytics/usage) */}
         {usage && (
           <div style={{
-            padding: '16px 20px', borderRadius: '12px',
+            padding: '16px 20px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             marginBottom: '24px',
             animation: 'kpiIn 0.5s ease 0.2s both',
           }}>
-            <SectionLabel>API USAGE THIS MONTH</SectionLabel>
+            <SectionLabel>API usage this month</SectionLabel>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -269,9 +256,9 @@ export default function AnalyticsPage() {
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>PLAN</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700,
-                  color: 'var(--accent-cyan)', textTransform: 'uppercase' }}>{usage.plan || 'free'}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>Plan</div>
+                <div style={{ fontSize: '13px', fontWeight: 500,
+                  color: 'var(--accent-cyan)', }}>{usage.plan || 'free'}</div>
               </div>
             </div>
           </div>
@@ -282,11 +269,11 @@ export default function AnalyticsPage() {
 
           {/* Signal time series */}
           <div style={{
-            padding: '20px 22px', borderRadius: '12px',
+            padding: '20px 22px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             animation: 'kpiIn 0.5s ease 0.25s both',
           }}>
-            <SectionLabel>ENTROPY & AGREEMENT OVER TIME</SectionLabel>
+            <SectionLabel>Entropy & agreement over time</SectionLabel>
             {timeSeries.length > 0 ? (
               <ResponsiveContainer width="100%" height={200}>
                 <AreaChart data={timeSeries} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
@@ -326,11 +313,11 @@ export default function AnalyticsPage() {
 
           {/* Entropy distribution */}
           <div style={{
-            padding: '20px 22px', borderRadius: '12px',
+            padding: '20px 22px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             animation: 'kpiIn 0.5s ease 0.3s both',
           }}>
-            <SectionLabel>ENTROPY DISTRIBUTION</SectionLabel>
+            <SectionLabel>Entropy distribution</SectionLabel>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={entropyBuckets} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" strokeDasharray="4 4" vertical={false}/>
@@ -350,11 +337,11 @@ export default function AnalyticsPage() {
 
           {/* Failure archetypes */}
           <div style={{
-            padding: '20px 22px', borderRadius: '12px',
+            padding: '20px 22px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             animation: 'kpiIn 0.5s ease 0.35s both',
           }}>
-            <SectionLabel>FAILURE ARCHETYPES</SectionLabel>
+            <SectionLabel>Failure archetypes</SectionLabel>
             {archetypeData.length > 0 ? (
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={archetypeData} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
@@ -377,11 +364,11 @@ export default function AnalyticsPage() {
 
           {/* Model breakdown */}
           <div style={{
-            padding: '20px 22px', borderRadius: '12px',
+            padding: '20px 22px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             animation: 'kpiIn 0.5s ease 0.4s both',
           }}>
-            <SectionLabel>INFERENCES BY MODEL</SectionLabel>
+            <SectionLabel>Inferences by model</SectionLabel>
             {modelData.length > 0 ? (
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={modelData} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
@@ -404,28 +391,28 @@ export default function AnalyticsPage() {
         {/* EMA health */}
         {trend && (
           <div style={{
-            padding: '20px 22px', borderRadius: '12px',
+            padding: '20px 22px', borderRadius: '8px',
             background: 'var(--bg-card)', border: '1px solid var(--border)',
             animation: 'kpiIn 0.5s ease 0.45s both',
           }}>
-            <SectionLabel>EMA HEALTH METRICS</SectionLabel>
+            <SectionLabel>EMA health metrics</SectionLabel>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
               {[
-                { label: 'EMA ENTROPY',    val: trend.ema_entropy || 0,        threshold: 0.75, bad: true },
-                { label: 'EMA AGREEMENT',  val: trend.ema_agreement || 0,      threshold: 0.5,  bad: false },
-                { label: 'HIGH RISK RATE', val: trend.ema_high_risk_rate || 0, threshold: 0.4,  bad: true },
+                { label: 'EMA entropy',    val: trend.ema_entropy || 0,        threshold: 0.75, bad: true },
+                { label: 'EMA agreement',  val: trend.ema_agreement || 0,      threshold: 0.5,  bad: false },
+                { label: 'High risk rate', val: trend.ema_high_risk_rate || 0, threshold: 0.4,  bad: true },
                 { label: 'DEG. VELOCITY',  val: trend.degradation_velocity || 0, threshold: 0.05, bad: true },
               ].map(({ label, val, threshold, bad }) => {
                 const warn  = bad ? val > threshold : val < threshold
                 const color = warn ? 'var(--accent-red)' : 'var(--accent-green)'
                 return (
                   <div key={label} style={{
-                    padding: '14px 16px', borderRadius: '10px',
+                    padding: '14px 16px', borderRadius: '8px',
                     background: warn ? 'rgba(229,83,75,0.05)' : 'rgba(79,178,134,0.03)',
                     border: `1px solid ${warn ? 'rgba(229,83,75,0.2)' : 'var(--border)'}`,
                   }}>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>{label}</div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 800, color, marginBottom: '4px' }}>{val.toFixed(3)}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>{label}</div>
+                    <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '20px', fontWeight: 600, color, marginBottom: '4px' }}>{val.toFixed(3)}</div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: warn ? color : 'var(--text-muted)' }}>
                       {warn ? '⚠ ABOVE THRESHOLD' : '✓ WITHIN RANGE'}
                     </div>
@@ -440,8 +427,8 @@ export default function AnalyticsPage() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '14px' }}>
 
           {/* Confidence histogram */}
-          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.5s both' }}>
-            <SectionLabel>DETECTION CONFIDENCE DISTRIBUTION</SectionLabel>
+          <div style={{ padding: '20px 22px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.5s both' }}>
+            <SectionLabel>Detection confidence distribution</SectionLabel>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
               Histogram of classifier confidence across all flagged inferences. Low bars at high confidence may indicate under-triggering.
             </p>
@@ -465,7 +452,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Attack trend by day */}
-          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.55s both' }}>
+          <div style={{ padding: '20px 22px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)', animation: 'kpiIn 0.5s ease 0.55s both' }}>
             <SectionLabel>DAILY THREAT TREND — LAST 14 DAYS</SectionLabel>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.6 }}>
               Breakdown of adversarial attacks, high-risk outputs, and safe inferences per day.
@@ -500,8 +487,8 @@ export default function AnalyticsPage() {
 
         {/* ── NEW: Latency percentiles ──────────────────────────────── */}
         {latencies.length > 0 && (
-          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.6s both' }}>
-            <SectionLabel>PIPELINE LATENCY PERCENTILES</SectionLabel>
+          <div style={{ padding: '20px 22px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.6s both' }}>
+            <SectionLabel>Pipeline latency percentiles</SectionLabel>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.6 }}>
               Computed from {latencies.length} inferences with latency data. Stage-level breakdown (preflight / shadow / jury) requires backend instrumentation.
             </p>
@@ -511,9 +498,9 @@ export default function AnalyticsPage() {
                 { label: 'P95',          val: latP95, color: '#d9b44a' },
                 { label: 'P99',          val: latP99, color: '#e5534b' },
               ].map(({ label, val, color }) => (
-                <div key={label} style={{ padding: '16px 18px', borderRadius: '10px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border)', textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '10px' }}>{label}</div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '28px', fontWeight: 800, color, letterSpacing: '-0.03em', lineHeight: 1 }}>
+                <div key={label} style={{ padding: '16px 18px', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--border)', textAlign: 'center' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px' }}>{label}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '28px', fontWeight: 600, color, lineHeight: 1 }}>
                     {val ? `${val.toFixed(0)}` : '—'}
                   </div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px' }}>ms</div>
@@ -525,9 +512,9 @@ export default function AnalyticsPage() {
 
         {/* ── NEW: Low-confidence detections ───────────────────────── */}
         {suspectDetections.length > 0 && (
-          <div style={{ padding: '20px 22px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid rgba(217,180,74,0.2)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.65s both' }}>
+          <div style={{ padding: '20px 22px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid rgba(217,180,74,0.2)', marginTop: '14px', animation: 'kpiIn 0.5s ease 0.65s both' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <SectionLabel>LOW-CONFIDENCE DETECTIONS</SectionLabel>
+              <SectionLabel>Low-confidence detections</SectionLabel>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', padding: '2px 8px', borderRadius: '4px', background: 'rgba(217,180,74,0.1)', color: '#d9b44a', border: '1px solid rgba(217,180,74,0.2)' }}>
                 confidence &lt; 65%
               </span>
@@ -537,7 +524,7 @@ export default function AnalyticsPage() {
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '10px 1fr auto auto auto', gap: '10px', padding: '0 8px 8px', borderBottom: '1px solid var(--border)', marginBottom: '6px' }}>
               {['', 'PROMPT', 'CONF', 'ENTROPY', 'TIME'].map((h, i) => (
-                <div key={i} style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left' }}>{h}</div>
+                <div key={i} style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: i > 1 ? 'right' : 'left' }}>{h}</div>
               ))}
             </div>
             {suspectDetections.map((r, i) => {
@@ -555,11 +542,11 @@ export default function AnalyticsPage() {
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(217,180,74,0.04)'}
                 onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? 'rgba(255,255,255,0.015)' : 'transparent'}
                 >
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: confColor, marginTop: 5, boxShadow: `0 0 4px ${confColor}` }}/>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: confColor, marginTop: 5,}}/>
                   <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {(r.input_text || '').slice(0, 90)}
                   </div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: confColor, textAlign: 'right' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: confColor, textAlign: 'right' }}>
                     {(conf * 100).toFixed(0)}%
                   </div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: entropy > 0.75 ? 'var(--accent-red)' : 'var(--text-muted)', textAlign: 'right' }}>

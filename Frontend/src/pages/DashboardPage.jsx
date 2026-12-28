@@ -58,7 +58,7 @@ function Badge({ label, color, dim }) {
     <span style={{
       padding: '2px 7px', borderRadius: '4px',
       fontFamily: 'var(--font-mono)',
-      fontSize: '10px', fontWeight: 700,
+      fontSize: '10px', fontWeight: 600,
       background: `${color}${dim || '14'}`,
       color,
       border: `1px solid ${color}28`,
@@ -78,31 +78,21 @@ function KPICard({ label, value, suffix = '', decimals = 0, sub, color, delay = 
   return (
     <div style={{
       padding: '18px 20px',
-      borderRadius: '12px',
+      borderRadius: '8px',
       background: 'var(--bg-card)',
       border: '1px solid var(--border)',
       animation: `kpiIn 0.5s cubic-bezier(0.16,1,0.3,1) ${delay}ms both`,
       position: 'relative',
       overflow: 'hidden',
-      transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.16,1,0.3,1)',
+      transition: 'border-color 0.2s',
     }}
     onMouseEnter={e => {
-      e.currentTarget.style.borderColor = color
-      e.currentTarget.style.boxShadow = `0 4px 24px rgba(0,0,0,0.35), 0 0 0 1px ${color}20`
-      e.currentTarget.style.transform = 'translateY(-2px)'
+      e.currentTarget.style.borderColor = 'var(--border-bright)'
     }}
     onMouseLeave={e => {
       e.currentTarget.style.borderColor = 'var(--border)'
-      e.currentTarget.style.boxShadow = 'none'
-      e.currentTarget.style.transform = 'translateY(0)'
     }}
     >
-      {/* Color accent stripe */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '2px',
-        background: color,
-        opacity: 0.8,
-      }}/>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
         <div style={{
@@ -115,20 +105,16 @@ function KPICard({ label, value, suffix = '', decimals = 0, sub, color, delay = 
       </div>
 
       <div style={{
-        fontSize: '28px', fontWeight: 800,
-        fontFamily: 'var(--font-mono)',
+        fontSize: '28px', fontWeight: 600,
+        fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', 
         color: 'var(--text-primary)',
-        letterSpacing: '-0.03em',
         lineHeight: 1,
         marginBottom: '8px',
       }}>
         <Counter to={value} suffix={suffix} decimals={decimals} />
       </div>
 
-      <div style={{
-        fontSize: '11px', color: 'var(--text-muted)',
-        fontFamily: 'var(--font-mono)',
-      }}>{sub}</div>
+      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{sub}</div>
     </div>
   )
 }
@@ -159,7 +145,7 @@ function ChartTooltip({ active, payload, label }) {
 function Panel({ children, style, animDelay = 0 }) {
   return (
     <div style={{
-      padding: '18px 20px', borderRadius: '12px',
+      padding: '18px 20px', borderRadius: '8px',
       background: 'var(--bg-card)', border: '1px solid var(--border)',
       animation: `kpiIn 0.55s ease ${animDelay}ms both`,
       transition: 'border-color 0.2s',
@@ -177,10 +163,7 @@ function Panel({ children, style, animDelay = 0 }) {
 function PanelHeader({ label, right }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-      <h2 style={{
-        fontSize: '15px', fontWeight: 600,
-        color: 'var(--text-primary)',
-      }}>{label}</h2>
+      <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{label}</h2>
       {right}
     </div>
   )
@@ -191,11 +174,11 @@ function FilterTab({ label, active, count, onClick }) {
   return (
     <button onClick={onClick} style={{
       padding: '4px 10px', borderRadius: '5px',
-      border: active ? '1px solid rgba(143,179,217,0.25)' : '1px solid transparent',
-      background: active ? 'rgba(143,179,217,0.07)' : 'transparent',
-      fontFamily: 'var(--font-mono)',
-      fontSize: '11px', fontWeight: active ? 700 : 400,
-      color: active ? 'var(--accent-cyan)' : 'var(--text-muted)',
+      border: active ? '1px solid var(--border-bright)' : '1px solid transparent',
+      background: active ? 'var(--bg-elevated)' : 'transparent',
+      fontFamily: 'var(--font-body)',
+      fontSize: '13px', fontWeight: active ? 700 : 400,
+      color: active ? 'var(--text-primary)' : 'var(--text-muted)',
       cursor: 'pointer',
       display: 'flex', alignItems: 'center', gap: '5px',
       transition: 'all 0.12s ease',
@@ -263,7 +246,6 @@ function InferenceRow({ record, delay }) {
       <div style={{
         width: '6px', height: '6px', borderRadius: '50%',
         background: dotColor,
-        boxShadow: `0 0 4px ${dotColor}`,
       }}/>
 
       <div style={{ overflow: 'hidden' }}>
@@ -313,15 +295,14 @@ function HealthBar({ label, pct, color }) {
   return (
     <div style={{ marginBottom: '11px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>{label}</span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color, fontWeight: 700 }}>{pct}%</span>
+        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{label}</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color, fontWeight: 600 }}>{pct}%</span>
       </div>
       <div style={{ height: '3px', borderRadius: '2px', background: 'rgba(255,255,255,0.04)' }}>
         <div style={{
           height: '100%', borderRadius: '2px',
           width: `${Math.min(pct, 100)}%`,
           background: color,
-          boxShadow: `0 0 6px ${color}60`,
           transition: 'width 1s cubic-bezier(0.16,1,0.3,1)',
         }}/>
       </div>
@@ -453,18 +434,17 @@ export default function DashboardPage() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)', }}>
               Overview
             </h1>
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: '5px',
               padding: '2px 8px', borderRadius: '4px',
               fontFamily: 'var(--font-mono)',
-              fontSize: '10px', fontWeight: 700,
+              fontSize: '11px', fontWeight: 500,
               background: drifting ? 'rgba(229,83,75,0.1)' : 'rgba(79,178,134,0.08)',
               color: statusColor,
               border: `1px solid ${drifting ? 'rgba(229,83,75,0.2)' : 'rgba(79,178,134,0.16)'}`,
-              letterSpacing: '0.06em',
             }}>
               <span style={{
                 width: '5px', height: '5px', borderRadius: '50%',
@@ -475,7 +455,7 @@ export default function DashboardPage() {
               {statusLabel}
             </span>
           </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginTop: '4px' }}>
             Real-time LLM monitoring · auto-refreshes every 10s
             {lastSeenStr && ` · last event ${lastSeenStr}`}
           </p>
@@ -488,8 +468,8 @@ export default function DashboardPage() {
               padding: '6px 11px', borderRadius: '7px',
               border: '1px solid var(--border)', background: 'var(--bg-card)',
               cursor: exporting ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '11px', color: 'var(--text-muted)',
+              fontFamily: 'var(--font-body)',
+              fontSize: '13px', color: 'var(--text-muted)',
               transition: 'all 0.12s ease', opacity: exporting ? 0.5 : 1,
             }}
             onMouseEnter={e => { if (!exporting) { e.currentTarget.style.borderColor = 'rgba(79,178,134,0.3)'; e.currentTarget.style.color = 'var(--accent-green)' }}}
@@ -505,8 +485,8 @@ export default function DashboardPage() {
             display: 'flex', alignItems: 'center', gap: '5px',
             padding: '6px 11px', borderRadius: '7px',
             border: '1px solid var(--border)', background: 'var(--bg-card)',
-            cursor: 'pointer', fontFamily: 'var(--font-mono)',
-            fontSize: '11px', color: 'var(--text-muted)',
+            cursor: 'pointer', fontFamily: 'var(--font-body)',
+            fontSize: '13px', color: 'var(--text-muted)',
             transition: 'all 0.12s ease',
           }}
           onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(143,179,217,0.3)'; e.currentTarget.style.color = 'var(--accent-cyan)' }}
@@ -538,8 +518,8 @@ export default function DashboardPage() {
             <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
           <div>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-red)', fontWeight: 700 }}>
-              DEGRADATION DETECTED
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-red)', fontWeight: 600 }}>
+              Degradation detected
             </span>
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginLeft: '10px' }}>
               Model performance declining · velocity {trend.degradation_velocity?.toFixed(4)}
@@ -660,8 +640,8 @@ export default function DashboardPage() {
             label="Model health"
             right={
               <span style={{
-                fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 700,
-                color: statusColor, letterSpacing: '0.08em',
+                fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 500,
+                color: statusColor, 
                 background: `${drifting ? 'rgba(229,83,75' : 'rgba(79,178,134'}, 0.1)`,
                 padding: '2px 7px', borderRadius: '3px',
                 border: `1px solid ${drifting ? 'rgba(229,83,75,0.2)' : 'rgba(79,178,134,0.2)'}`,
@@ -723,10 +703,10 @@ export default function DashboardPage() {
             marginBottom: '4px',
             borderBottom: '1px solid var(--border)',
           }}>
-            {['', 'PROMPT · MODEL', 'ARCHETYPE', 'ENTROPY', 'CONF', 'TIME'].map((h, i) => (
+            {['', 'Prompt · model', 'Archetype', 'Entropy', 'Confidence', 'Time'].map((h, i) => (
               <div key={i} style={{
-                fontFamily: 'var(--font-mono)', fontSize: '9px',
-                color: 'var(--text-muted)', letterSpacing: '0.1em',
+                fontSize: '12px',
+                color: 'var(--text-muted)', 
                 textAlign: i > 2 ? 'right' : 'left',
               }}>{h}</div>
             ))}
@@ -761,7 +741,7 @@ function EmptyFeed({ filter }) {
   return (
     <div style={{ padding: '40px 16px', textAlign: 'center' }}>
       <div style={{
-        width: '40px', height: '40px', borderRadius: '10px',
+        width: '40px', height: '40px', borderRadius: '8px',
         background: 'rgba(143,179,217,0.05)', border: '1px solid rgba(143,179,217,0.12)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         margin: '0 auto 14px',
