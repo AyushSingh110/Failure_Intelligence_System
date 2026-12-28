@@ -1,4 +1,4 @@
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { clearSession, getSession } from '../lib/auth'
 
 const NAV_GROUPS = [
@@ -174,7 +174,6 @@ export default function Sidebar() {
   const navigate  = useNavigate()
   const session   = getSession()
   const name      = session?.name || 'User'
-  const email     = session?.email || ''
   const initials  = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
   const handleLogout = () => {

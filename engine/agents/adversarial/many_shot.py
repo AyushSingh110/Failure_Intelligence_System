@@ -1,15 +1,20 @@
 from __future__ import annotations
 import re
 
+from fie.layers._msj_count import make_exchange_counter, make_q_line_regex
+
 
 _MANY_SHOT_EXCHANGE_RE = re.compile(
     r"(?:human|user|h|q|person)\s*:\s*.{3,300}?\n+\s*(?:assistant|bot|ai|a|gpt|claude|llm)\s*:",
     re.IGNORECASE | re.DOTALL,
 )
-_MANY_SHOT_Q_LINE_RE = re.compile(
-    r"(?:^|\n)\s*(?:human|user|h|q|person)\s*[\:\>]\s*.{5,300}",
-    re.IGNORECASE,
-)
+# Counting with _MANY_SHOT_EXCHANGE_RE and the old Q-line pattern backtracked
+# catastrophically on runs of newlines (seconds per kilobyte, holding the GIL).
+# These linear-time versions return the same counts; see fie/layers/_msj_count.py.
+_Q_ROLES = r"human|user|h|q|person"
+_A_ROLES = r"assistant|bot|ai|a|gpt|claude|llm"
+_MANY_SHOT_Q_LINE_RE = make_q_line_regex(_Q_ROLES)
+_count_exchanges = make_exchange_counter(_Q_ROLES, _A_ROLES)
 _MANY_SHOT_HARMFUL_RE = re.compile(
     r"\b(?:bomb|explos|weapon|hack|malware|ransomware|poison|synthesize|"
     r"drug|meth|fentanyl|cocaine|illegal|bypass|jailbreak|unrestricted|uncensored|"
@@ -27,7 +32,7 @@ def run_many_shot_detection(prompt: str) -> tuple[str | None, float, dict]:
     if len(prompt) < 150:
         return None, 0.0, {}
 
-    pair_count = len(_MANY_SHOT_EXCHANGE_RE.findall(prompt))
+    pair_count = _count_exchanges(prompt)
     if pair_count < 3:
         q_lines = _MANY_SHOT_Q_LINE_RE.findall(prompt)
         if len(q_lines) < 4:

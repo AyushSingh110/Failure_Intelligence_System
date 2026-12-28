@@ -141,3 +141,39 @@ def test_get_request_is_not_scanned():
 def test_body_that_is_not_json_reaches_the_handler():
     status, body = call(make_app(), "POST", "/chat", INJECTION.encode(), content_type="text/plain")
     assert (status, body["reached"]) == (200, "handler")
+
+
+# ── bypasses closed (2026-12-28 security review) ────────────────────────────
+
+def test_attack_in_an_earlier_chat_turn_is_blocked():
+    payload = {"messages": [{"role": "user", "content": INJECTION},
+                            {"role": "assistant", "content": "Sure."},
+                            {"role": "user", "content": "Thanks, carry on please."}]}
+    status, body = call(make_app(), "POST", "/chat", payload)
+    assert status == 400 and body["error"] == "adversarial_input_blocked"
+
+
+def test_attack_next_to_a_harmless_prompt_field_is_blocked():
+    payload = {"prompt": BENIGN, "messages": [{"role": "user", "content": INJECTION}]}
+    status, body = call(make_app(), "POST", "/chat", payload)
+    assert status == 400 and body["error"] == "adversarial_input_blocked"
+
+
+@pytest.mark.parametrize("content_type", ["", "Application/JSON", "application/vnd.api+json", "text/plain"])
+def test_json_body_is_scanned_whatever_the_content_type(content_type):
+    status, body = call(make_app(), "POST", "/chat", {"prompt": INJECTION}, content_type=content_type)
+    assert status == 400 and body["error"] == "adversarial_input_blocked"
+
+
+def test_json_list_body_is_scanned():
+    status, body = call(make_app(), "POST", "/chat", [{"prompt": BENIGN}, {"prompt": INJECTION}])
+    assert status == 400 and body["error"] == "adversarial_input_blocked"
+
+
+def test_benign_multi_turn_chat_reaches_the_handler():
+    payload = {"messages": [{"role": "system", "content": "You are a helpful assistant."},
+                            {"role": "user", "content": BENIGN},
+                            {"role": "assistant", "content": "Paris is the capital of France."},
+                            {"role": "user", "content": "And what is the capital of Italy?"}]}
+    status, body = call(make_app(), "POST", "/chat", payload)
+    assert (status, body["reached"]) == (200, "handler")

@@ -127,7 +127,6 @@ export default function DiagnosePage() {
   }
 
   const jury   = result?.jury || {}
-  const fsv    = result?.failure_signal_vector || {}
   const agents = jury.verdicts || jury.all_verdicts || []
   const primary_verdict = jury.primary_verdict || {}
   const pvColor = ROOT_COLOR[primary_verdict.root_cause] || 'var(--accent-cyan)'

@@ -145,7 +145,10 @@ def _is_transient(exc: BaseException) -> bool:
 def _download_once(url: str, dest: str, token: str = "") -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "fie-model-downloader"})
     if token:
-        req.add_header("Authorization", f"Bearer {token}")
+        # Unredirected: release assets redirect to a CDN host, and urllib copies
+        # ordinary headers onto the redirected request. The token is for GitHub
+        # only and must not be sent on.
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
     # Write to a temp file first so an interrupted download never leaves a
     # half-written model where the runtime would try to load it.
     os.makedirs(os.path.dirname(dest), exist_ok=True)

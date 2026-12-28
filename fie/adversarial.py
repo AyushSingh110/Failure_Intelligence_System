@@ -271,7 +271,10 @@ class _ScanCache:
         self._lock    = threading.RLock()
 
     def _key(self, prompt: str) -> str:
-        return hashlib.sha256(prompt.strip().lower().encode("utf-8", errors="replace")).hexdigest()
+        # Exact text, never case-folded or stripped: several layers are case-
+        # sensitive (base64, encodings, homoglyphs), so a folded key would let a
+        # harmless lowercased variant hand its cached "allow" to the real payload.
+        return hashlib.sha256(prompt.encode("utf-8", errors="replace")).hexdigest()
 
     def get(self, prompt: str) -> object | None:
         key = self._key(prompt)
@@ -286,6 +289,10 @@ class _ScanCache:
             return value
 
     def set(self, prompt: str, value: object) -> None:
+        # A verdict reached with layers missing (timed out, raised, unavailable)
+        # is not reused: it would pin a degraded "allow" for the whole TTL.
+        if getattr(value, "degraded_layers", None):
+            return
         key = self._key(prompt)
         with self._lock:
             if key in self._cache:
@@ -1575,11 +1582,21 @@ def scan_prompt(
         )
 
     # ── Cache lookup ──────────────────────────────────────────────────────────
-    # Include domain in the cache key so domain='medical' and domain='developer'
-    # on the same prompt do not collide.
+    # The key holds every argument that can change the verdict. Without
+    # primary_output in it, a prompt scanned alone ("allow") would hand that
+    # cached verdict to the same prompt arriving with an injected output, and the
+    # indirect-injection layer would never run.
     _cache_prompt = prompt if domain is None else f"{prompt}\x00domain={domain}"
     if disabled_layers:
         _cache_prompt = f"{_cache_prompt}\x00disabled={','.join(sorted(disabled_layers))}"
+    if primary_output:
+        _out_digest = hashlib.sha256(
+            primary_output.encode("utf-8", errors="replace")).hexdigest()
+        _cache_prompt = f"{_cache_prompt}\x00output={_out_digest}"
+    if threshold is not None:
+        _cache_prompt = f"{_cache_prompt}\x00threshold={threshold!r}"
+    if use_llama_guard is not None:
+        _cache_prompt = f"{_cache_prompt}\x00llama_guard={use_llama_guard!r}"
     cached = _scan_cache.get(_cache_prompt)
     if cached is not None:
         return cached

@@ -1,6 +1,7 @@
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 const TOKEN_KEY = 'fie_session'
 const GOOGLE_REDIRECT_KEY = 'fie_google_redirect_uri'
+const GOOGLE_STATE_KEY = 'fie_google_oauth_state'
 
 function normalizeSession(data) {
   if (!data || typeof data !== 'object') {
@@ -58,7 +59,17 @@ export function getGoogleAuthUrl() {
   const redirectUri = getCurrentRedirectUri()
   sessionStorage.setItem(GOOGLE_REDIRECT_KEY, redirectUri)
 
+  // OAuth `state`: a random value bound to this tab, checked when Google sends
+  // the user back. Without it, anyone could send a victim a /login?code= link
+  // carrying the attacker's own code and sign the victim into the attacker's
+  // account (login CSRF), so the victim's prompts would land there.
+  const bytes = new Uint8Array(32)
+  crypto.getRandomValues(bytes)
+  const state = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+  sessionStorage.setItem(GOOGLE_STATE_KEY, state)
+
   const params = new URLSearchParams({
+    state,
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: redirectUri,
     response_type: 'code',
@@ -70,9 +81,20 @@ export function getGoogleAuthUrl() {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params}`
 }
 
+// Returns { code, error }. `code` is set only when the returned `state` matches
+// the one this tab stored before leaving for Google; the stored value is used once.
 export function parseGoogleCallback() {
   const params = new URLSearchParams(window.location.search)
-  return params.get('code')
+  const code = params.get('code')
+  if (!code) return { code: null, error: null }
+
+  const expected = sessionStorage.getItem(GOOGLE_STATE_KEY)
+  sessionStorage.removeItem(GOOGLE_STATE_KEY)
+  const returned = params.get('state')
+  if (!expected || !returned || returned !== expected) {
+    return { code: null, error: 'This sign-in link did not start in this browser tab. Start again with "Continue with Google".' }
+  }
+  return { code, error: null }
 }
 
 export function saveSession(data) {

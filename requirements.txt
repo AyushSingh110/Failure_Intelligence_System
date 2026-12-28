@@ -41,7 +41,11 @@ faiss-cpu>=1.8.0       # NOT installed in the pin env (optional vector backend) 
 # To A/B against the original torch path: pip install sentence-transformers
 # and set FIE_EMBED_BACKEND=torch.
 onnxruntime==1.23.2
-tokenizers>=0.20
+# <1.0: tokenizers 1.0 removed Tokenizer.enable_truncation, which
+# fie/onnx_encoder.py calls; with 1.0 the ONNX encoder cannot load and PAIR
+# is unavailable. Lift the cap only after porting and re-running
+# scripts/verify_onnx_equivalence.py.
+tokenizers>=0.20,<1.0
 # Failure classifier (engine/failure_classifier.py) — XGBoost model + columns
 xgboost==2.1.4
 # Pinned to match the version the shipped .pkl models were serialized with (1.7.2).

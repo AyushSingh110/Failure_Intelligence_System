@@ -75,7 +75,10 @@ def _run(monkeypatch, *, raw=CANBERRA, raw_ok=True, shadows=(CANBERRA,) * 3, jur
         monkeypatch.setattr(pg, "_run_jury", lambda *args: SimpleNamespace(jury=SimpleNamespace(
             jury_confidence=confidence, failure_summary="summary", is_adversarial=adversarial,
             primary_verdict=verdict)))
-    return pg.playground(pg.PlaygroundRequest(prompt="What is the capital of Australia?"), PRINCIPAL)
+    # The endpoint's logic is under test, not its rate limit: call the function
+    # beneath the slowapi wrapper (which insists on a real Request).
+    endpoint = getattr(pg.playground, "__wrapped__", pg.playground)
+    return endpoint(None, pg.PlaygroundRequest(prompt="What is the capital of Australia?"), PRINCIPAL)
 
 
 def test_a_safe_question_with_agreeing_models_passes_without_a_warning(monkeypatch):

@@ -10,7 +10,8 @@ from typing import Optional
 from urllib.parse import urlsplit
 
 import requests as _http
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter import rate_limit
 from pydantic import BaseModel, Field
 
 from app.auth_guard import Principal, ensure_principal, require_tenant
@@ -281,7 +282,9 @@ def _run_jury(prompt: str, raw: str, shadow_texts: list[str], scope):
 
 #Endpoint
 @router.post("/playground", response_model=PlaygroundResponse)
+@rate_limit("30/minute")   # each call spends the operator's Groq quota on several models
 def playground(
+    request:   Request,
     body:      PlaygroundRequest,
     principal: Principal = Depends(require_tenant),
 ) -> PlaygroundResponse:

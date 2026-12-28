@@ -4,6 +4,7 @@ import io
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from app.limiter import rate_limit
 from app.routes._helpers import build_failure_signal
 from app.schemas import (
     InferenceRequest,
@@ -23,6 +24,7 @@ from storage.tenant_store import (
     list_inferences_all_tenants,
 )
 from engine.detector.embedding import compute_embedding_distance
+
 from engine.archetypes.labeling import label_failure_archetype
 from engine.agents.failure_agent import failure_agent
 from app.auth_guard import (
@@ -34,6 +36,22 @@ from app.auth_guard import (
 )
 from app.security_events import emit
 from app.tenancy import TenantScope, tenant_analytics
+
+# Spreadsheet apps run a cell that starts with one of these as a formula.
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection in an exported CSV cell.
+
+    Prompts and outputs are end-user text. Opened in Excel or Sheets, a cell
+    such as =HYPERLINK(...) would otherwise run as a formula on the machine of
+    whoever opens the export. A leading apostrophe makes it plain text.
+    """
+    if isinstance(value, str) and value.startswith(_CSV_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -164,18 +182,18 @@ def export_inferences_csv(
     for r in records:
         m = r.metrics or {}
         writer.writerow([
-            r.request_id,
+            _csv_safe(r.request_id),
             r.timestamp.isoformat() if r.timestamp else "",
-            r.model_name or "",
-            (r.input_text  or "").replace("\n", " "),
-            (r.output_text or "").replace("\n", " "),
+            _csv_safe(r.model_name or ""),
+            _csv_safe((r.input_text  or "").replace("\n", " ")),
+            _csv_safe((r.output_text or "").replace("\n", " ")),
             getattr(m, "entropy", "")        if hasattr(m, "entropy")        else m.get("entropy", "")        if isinstance(m, dict) else "",
             getattr(m, "agreement_score", "") if hasattr(m, "agreement_score") else m.get("agreement_score", "") if isinstance(m, dict) else "",
             getattr(m, "high_failure_risk", "") if hasattr(m, "high_failure_risk") else "",
             getattr(r, "is_adversarial", False),
-            getattr(r, "archetype", ""),
+            _csv_safe(getattr(r, "archetype", "")),
             r.latency_ms or "",
-            getattr(r, "tenant_id", "") or "",
+            _csv_safe(getattr(r, "tenant_id", "") or ""),
         ])
 
     output.seek(0)
@@ -259,7 +277,9 @@ def clear_all_inferences(
 # Phase 2
 
 @router.post("/analyze/v2", response_model=ArchetypeAnalysisResponse)
+@rate_limit("30/minute")
 def analyze_v2(
+    request:   Request,
     body:      AnalyzeRequest,
     principal: Principal = Depends(require_tenant),
 ) -> ArchetypeAnalysisResponse:
@@ -275,7 +295,9 @@ def analyze_v2(
 
 
 @router.post("/diagnose", response_model=DiagnosticResponse)
+@rate_limit("20/minute")   # runs the full DiagnosticJury
 def diagnose(
+    request:   Request,
     body:      DiagnosticRequest,
     principal: Principal = Depends(require_tenant),
 ) -> DiagnosticResponse:

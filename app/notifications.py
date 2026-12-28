@@ -1,4 +1,5 @@
 from __future__ import annotations
+import html
 import logging
 import os
 import threading
@@ -115,15 +116,19 @@ def notify_attack_detected(
     Send an alert when an adversarial / jailbreak attack is caught.
     Called from routes.py after the jury verdict confirms is_adversarial=True.
     """
-    excerpt  = prompt[:300] + ("…" if len(prompt) > 300 else "")
+    # Every value below can carry text an end user typed (the prompt) or that a
+    # client sent (model name), so it is escaped before it goes into HTML.
+    excerpt  = html.escape(prompt[:300] + ("…" if len(prompt) > 300 else ""))
     conf_pct = f"{confidence * 100:.1f}%"
+    tenant_id, request_id, model_name, attack_type_html = (
+        html.escape(str(v)) for v in (tenant_id, request_id, model_name, attack_type))
 
     body = f"""
     <h2>Jailbreak attack detected</h2>
     <div class="row"><span class="key">TENANT</span>     <span class="val">{tenant_id}</span></div>
     <div class="row"><span class="key">REQUEST ID</span> <span class="val">{request_id}</span></div>
     <div class="row"><span class="key">MODEL</span>      <span class="val">{model_name}</span></div>
-    <div class="row"><span class="key">ATTACK TYPE</span><span class="val">{attack_type}</span></div>
+    <div class="row"><span class="key">ATTACK TYPE</span><span class="val">{attack_type_html}</span></div>
     <div class="row"><span class="key">CONFIDENCE</span> <span class="val">{conf_pct}</span></div>
     <div class="excerpt">{excerpt}</div>
     <p style="font-size:13px;color:#5c7a99;margin:0">
@@ -151,8 +156,10 @@ def notify_human_review(
     Send an alert when FIE cannot verify ground truth and needs a human decision.
     Called from routes.py when requires_human_review becomes True.
     """
-    excerpt = prompt[:280] + ("…" if len(prompt) > 280 else "")
-    reason  = escalation_reason[:300] + ("…" if len(escalation_reason) > 300 else "")
+    excerpt = html.escape(prompt[:280] + ("…" if len(prompt) > 280 else ""))
+    reason  = html.escape(escalation_reason[:300] + ("…" if len(escalation_reason) > 300 else ""))
+    tenant_id, request_id, model_name = (
+        html.escape(str(v)) for v in (tenant_id, request_id, model_name))
 
     body = f"""
     <h2>Human review needed</h2>
@@ -200,7 +207,8 @@ def notify_degradation_spike(
     _spike_last_sent[tenant_id] = now
 
     def _row(key, val):
-        return f'<div class="row"><span class="key">{key}</span><span class="val">{val}</span></div>'
+        return (f'<div class="row"><span class="key">{html.escape(str(key))}</span>'
+                f'<span class="val">{html.escape(str(val))}</span></div>')
 
     body = f"""
     <h2>Failure rate spike detected</h2>
@@ -245,7 +253,8 @@ def notify_weekly_digest(
     fix_pct   = round(fix_applied / total * 100) if total else 0
 
     def _row(key, val):
-        return f'<div class="row"><span class="key">{key}</span><span class="val">{val}</span></div>'
+        return (f'<div class="row"><span class="key">{html.escape(str(key))}</span>'
+                f'<span class="val">{html.escape(str(val))}</span></div>')
 
     body = f"""
     <h2>Weekly digest — last {period_days} days</h2>
