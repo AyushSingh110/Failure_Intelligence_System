@@ -22,6 +22,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      # AC-21 (WP-021 Phase 4). Before anything is built: the version in
+      # pyproject.toml must not already be on PyPI, and a pushed tag must name
+      # exactly that version (v<version>). A failure to reach PyPI fails the job;
+      # it is never read as "not published". Standard library only.
+      - name: Refuse a version PyPI already has
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          args=()
+          if [ "$REF_TYPE" = "tag" ]; then args=(--tag "$REF_NAME"); fi
+          python scripts/check_release_version.py "${args[@]}"
+
       - name: Install build tools
         run: |
           python -m pip install --upgrade pip
@@ -71,6 +84,40 @@ jobs:
 
       - name: Check distribution
         run: python -m twine check dist/*
+
+      # AC-22 (WP-021 Phase 4). The installed-wheel release gate runs on the exact
+      # wheel that is uploaded below: T-base (the wheel alone installs, `import fie`
+      # and the CLI work, no optional package is pulled in) and T-fastapi (the
+      # middleware loads, blocks a known injection, passes a benign request). The
+      # digests of every file in dist/ are recorded first and checked again just
+      # before upload, so a file that changed after the gate is never published.
+      # A pass is about installation and import, not detection quality.
+      - name: Release check on the files to be uploaded (T-base and T-fastapi)
+        run: |
+          python scripts/check_release_version.py --dist dist
+          wheels=(dist/*.whl)
+          sha256sum dist/* | tee "$RUNNER_TEMP/gated-SHA256SUMS.txt"
+          python scripts/release_check.py \
+            --wheel "${wheels[0]}" \
+            --out "$RUNNER_TEMP/release-check" \
+            --workdir "$RUNNER_TEMP"
+
+      - name: Upload release-check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-check
+          path: |
+            ${{ runner.temp }}/release-check
+            ${{ runner.temp }}/gated-SHA256SUMS.txt
+          if-no-files-found: warn
+
+      - name: Confirm the files to upload are the gated files
+        run: |
+          python scripts/check_release_version.py --dist dist
+          sha256sum -c "$RUNNER_TEMP/gated-SHA256SUMS.txt"
+          echo "Uploading exactly these files:"
+          sha256sum dist/*
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1

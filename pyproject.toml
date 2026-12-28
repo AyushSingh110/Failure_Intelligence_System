@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name            = "fie-sdk"
-version         = "1.18.0"
+version         = "1.19.0"
 description     = "Failure Intelligence Engine — adversarial detection + hallucination monitoring for LLMs. PAIR v6 domain-balanced classifier (4.3x lower out-of-distribution benign FPR vs v5: medical 71%->0%), 12-layer parallel pipeline, XGBoost meta-classifier, scan_prompt_async(), LayerEvidence schema, copyright detection, multilingual 14/14 recall. Works fully offline or with a server."
 readme          = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.9"
@@ -65,8 +65,12 @@ lite = [
 # Default ML stack. Uses ONNX Runtime for embeddings rather than torch:
 # ~45x smaller on disk, ~2.4x faster, and numerically identical output
 # (cosine 1.000000 — see scripts/verify_onnx_equivalence.py).
+# scikit-learn is pinned exactly (WP-021 Phase 4): the default PAIR v6.3b classifier was
+# saved with 1.7.2 (its pickle records _sklearn_version 1.7.2) and BL-0002 was measured with
+# it. scikit-learn does not support loading a model under another version. 1.7.2 needs
+# Python 3.10+, so this extra does too. Keep it equal to requirements.txt.
 ml = [
-    "scikit-learn>=1.3",
+    "scikit-learn==1.7.2",
     "xgboost>=2.0",
     "joblib>=1.3",
     "pandas>=2.0",
@@ -91,7 +95,7 @@ fastapi = [
     "starlette>=0.52.1",
 ]
 all = [
-    "scikit-learn>=1.3",
+    "scikit-learn==1.7.2",
     "xgboost>=2.0",
     "joblib>=1.3",
     "pandas>=2.0",

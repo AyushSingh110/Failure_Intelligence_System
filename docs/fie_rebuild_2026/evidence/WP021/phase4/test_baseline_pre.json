@@ -1,0 +1,9 @@
+{
+ "git_head": "9487309",
+ "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q -x",
+ "tests": "1779",
+ "failures": "0",
+ "errors": "0",
+ "skipped": "24",
+ "time": "114.931"
+}

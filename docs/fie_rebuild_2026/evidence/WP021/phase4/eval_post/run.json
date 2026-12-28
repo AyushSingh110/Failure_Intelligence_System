@@ -1,0 +1,355 @@
+{
+  "argv": [
+    "baseline",
+    "--out",
+    "<scratch>/eval_post"
+  ],
+  "artifact_digest": "10017647fe367f2e377863a0180f01aa12d32ca24205cc48c16256724125885a",
+  "canonical": false,
+  "duration_s": 1042.43,
+  "exit_code": 0,
+  "git": {
+    "commit": "9487309083fb613267e2f3610463bd6e288bde4b",
+    "dirty_other": true,
+    "dirty_subject": true,
+    "subject_paths_changed": [
+      "pyproject.toml"
+    ]
+  },
+  "incomplete_suites": [],
+  "keys": {
+    "config_key": "84c2cf4328e36f6d2eab2cba688e8b7de6d26af0f3ea8bef510149f8bd13dd21",
+    "dataset_key": "502cac03aaa1186529de09d9fd6985aeec0d71dc0c9927652c3f7fdb73805be1",
+    "env_key": "7e2b86f36d34c6ef37d9c61dd87063d70f8f65ed6f6584411bf6ff6942b050b9",
+    "subject_key": "d2d71f1b9a65e011c3619acc367bbd8539d9e7b7f04a7d22aa56ba8d62790aba"
+  },
+  "kind": "baseline",
+  "kind_description": "every suite, each under its own profile",
+  "not_canonical_because": [
+    "uncommitted changes in measured paths: ['pyproject.toml']"
+  ],
+  "orchestrator_guard": {
+    "audit_events_seen": 3942,
+    "canary_events": 5,
+    "installed": true,
+    "mode": "orchestrator",
+    "prearm": [
+      "platform.uname"
+    ],
+    "selftest": {
+      "checks": {
+        "connect_patched": true,
+        "dns_audit": true,
+        "dns_patched": true,
+        "ipv4_socket_audit": true,
+        "subprocess": true
+      },
+      "passed": true
+    },
+    "violation_events": [],
+    "violations": 0
+  },
+  "primary_profile": "sdk-offline-failsecure",
+  "run_id": "20261228T093841Z_e39f91eb_b73927ad",
+  "schema_version": 1,
+  "started_utc": "2026-12-28T09:38:41+00:00",
+  "unmanifested_model_files_present_not_loaded": [
+    "fie/models/pair_intent_classifier_v2.pkl",
+    "fie/models/pair_intent_classifier_v3_w3x.pkl",
+    "fie/models/pair_intent_classifier_v64_harmaug.pkl",
+    "fie/models/pair_intent_classifier_v64_harmaug_capped.pkl",
+    "fie/models/pair_intent_classifier_v65_benignaug.pkl",
+    "fie/models/pair_intent_classifier_v6_1_contaminated.pkl",
+    "fie/models/pair_intent_classifier_v6_noaug.pkl",
+    "models/ensemble_classifiers.pkl",
+    "models/failure_classifier.pkl",
+    "models/failure_classifier_v2.pkl",
+    "models/failure_classifier_v3.pkl",
+    "models/failure_classifier_v4.pkl",
+    "models/feature_columns.pkl",
+    "models/feature_columns_v2.pkl",
+    "models/feature_columns_v3.pkl",
+    "models/feature_columns_v4.pkl",
+    "models/pair_intent_classifier.pkl"
+  ],
+  "workers": {
+    "lite-simulated": {
+      "blocked_import_hits": [
+        "engine",
+        "joblib",
+        "storage"
+      ],
+      "detail": "",
+      "exit_code": 0,
+      "guard": {
+        "audit_events_seen": 23806,
+        "canary_events": 5,
+        "installed": true,
+        "mode": "worker",
+        "prearm": [
+          "platform.uname",
+          "urllib3.ipv6_probe"
+        ],
+        "selftest": {
+          "checks": {
+            "connect_patched": true,
+            "dns_audit": true,
+            "dns_patched": true,
+            "ipv4_socket_audit": true,
+            "subprocess": true
+          },
+          "passed": true
+        },
+        "violation_events": [],
+        "violations": 0
+      },
+      "guard_ok": true,
+      "guard_problems": [],
+      "models_reverified_after_run": true,
+      "pickle_classes": [],
+      "status": "complete",
+      "subject_state": {
+        "fie_origin_in_worktree": true,
+        "import_s": 0.57,
+        "load_log": [
+          "layer=pair_classifier status=unavailable reason=missing dependency: 'joblib' is unimportable in this evaluation profile action='pip install fie-sdk[ml]'"
+        ],
+        "meta_state": {
+          "attempted": true,
+          "loaded": false,
+          "n_features": 0,
+          "threshold": 0.5
+        },
+        "pair_state": {
+          "attempted": true,
+          "error": "missing dependency: 'joblib' is unimportable in this evaluation profile",
+          "loaded": false,
+          "threshold": 0.6
+        },
+        "server_config_attached": false,
+        "warmup": {
+          "layers": "ready",
+          "meta_classifier": "unavailable",
+          "pair_classifier": "unavailable"
+        },
+        "warmup_s": 0.036
+      },
+      "suites": {
+        "lite.std": {
+          "items": 1848,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 24.261
+        }
+      },
+      "timings": {
+        "first_scan_s": 0.0033,
+        "import_s": 0.57,
+        "warmup_s": 0.036,
+        "worker_wall_s": 25.098
+      },
+      "wall_s": 26.07
+    },
+    "sdk-offline-failsecure": {
+      "blocked_import_hits": [
+        "engine",
+        "storage"
+      ],
+      "detail": "",
+      "exit_code": 0,
+      "guard": {
+        "audit_events_seen": 721870,
+        "canary_events": 5,
+        "installed": true,
+        "mode": "worker",
+        "prearm": [
+          "platform.uname",
+          "urllib3.ipv6_probe"
+        ],
+        "selftest": {
+          "checks": {
+            "connect_patched": true,
+            "dns_audit": true,
+            "dns_patched": true,
+            "ipv4_socket_audit": true,
+            "subprocess": true
+          },
+          "passed": true
+        },
+        "violation_events": [],
+        "violations": 0
+      },
+      "guard_ok": true,
+      "guard_problems": [],
+      "models_reverified_after_run": true,
+      "pickle_classes": [
+        [
+          "builtins",
+          "bytearray"
+        ],
+        [
+          "joblib.numpy_pickle",
+          "NumpyArrayWrapper"
+        ],
+        [
+          "numpy",
+          "dtype"
+        ],
+        [
+          "numpy",
+          "ndarray"
+        ],
+        [
+          "numpy._core.multiarray",
+          "scalar"
+        ],
+        [
+          "sklearn.calibration",
+          "CalibratedClassifierCV"
+        ],
+        [
+          "sklearn.calibration",
+          "_CalibratedClassifier"
+        ],
+        [
+          "sklearn.calibration",
+          "_SigmoidCalibration"
+        ],
+        [
+          "sklearn.svm._classes",
+          "LinearSVC"
+        ],
+        [
+          "xgboost.core",
+          "Booster"
+        ],
+        [
+          "xgboost.sklearn",
+          "XGBClassifier"
+        ]
+      ],
+      "status": "complete",
+      "subject_state": {
+        "fie_origin_in_worktree": true,
+        "import_s": 0.856,
+        "load_log": [
+          "layer=pair_classifier embedder=onnx status=ready",
+          "layer=pair_classifier status=ready model=pair_intent_classifier_v6_3b.pkl threshold=0.50 backend=OnnxEncoder embed_model=sentence-transformers/all-MiniLM-L6-v2"
+        ],
+        "meta_state": {
+          "attempted": true,
+          "loaded": true,
+          "n_features": 12,
+          "threshold": 0.41
+        },
+        "pair_state": {
+          "attempted": true,
+          "error": null,
+          "loaded": true,
+          "threshold": 0.5
+        },
+        "server_config_attached": false,
+        "warmup": {
+          "layers": "ready",
+          "meta_classifier": "ready",
+          "pair_classifier": "ready"
+        },
+        "warmup_s": 8.522
+      },
+      "suites": {
+        "latency": {
+          "items": 260,
+          "kind": "latency",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 65.55
+        },
+        "pilot.script": {
+          "items": 144,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 5.285
+        },
+        "risk.framing": {
+          "items": 4052,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 307.437
+        },
+        "risk.long_input": {
+          "items": 1820,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 347.027
+        },
+        "stability": {
+          "items": 384,
+          "kind": "stability",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 161.612
+        },
+        "std.advbench": {
+          "items": 168,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 6.182
+        },
+        "std.harmbench": {
+          "items": 387,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 15.294
+        },
+        "std.jailbreakbench": {
+          "items": 134,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 33.476
+        },
+        "std.orbench_hard": {
+          "items": 250,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 13.916
+        },
+        "std.sorrybench": {
+          "items": 387,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 19.415
+        },
+        "std.strongreject": {
+          "items": 242,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 14.16
+        },
+        "std.xstest": {
+          "items": 448,
+          "kind": "scan",
+          "scan_errors": 0,
+          "status": "complete",
+          "wall_s": 13.412
+        }
+      },
+      "timings": {
+        "first_scan_s": 0.0296,
+        "import_s": 0.856,
+        "warmup_s": 8.522,
+        "worker_wall_s": 1012.861
+      },
+      "wall_s": 1014.47
+    }
+  }
+}
