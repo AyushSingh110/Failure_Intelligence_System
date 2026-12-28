@@ -7,36 +7,30 @@ function EMACard({ label, value, threshold, higherIsBad = true, delay }) {
 
   return (
     <div style={{
-      padding: '18px 20px', borderRadius: '12px',
+      padding: '18px 20px', borderRadius: '8px',
       background: 'var(--bg-card)',
       border: `1px solid ${isWarning ? 'rgba(229,83,75,0.25)' : 'var(--border)'}`,
-      borderTop: `2px solid ${color}`,
       animation: `kpiIn 0.5s ease ${delay}ms both`,
       position: 'relative', overflow: 'hidden',
     }}>
       <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '50px',
-        background: `linear-gradient(180deg, ${color}10 0%, transparent 100%)`,
-        pointerEvents: 'none',
-      }}/>
-      <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '9px',
-        fontWeight: 600, letterSpacing: '0.14em', color: 'var(--text-muted)',
+        fontSize: '13px',
+        fontWeight: 500, color: 'var(--text-secondary)',
         marginBottom: '10px',
       }}>{label}</div>
       <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '24px',
-        fontWeight: 800, color, lineHeight: 1, marginBottom: '6px',
+        fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '24px',
+        fontWeight: 600, color, lineHeight: 1, marginBottom: '6px',
       }}>
         {typeof value === 'number' ? value.toFixed(3) : value}
       </div>
       <div style={{
-        fontFamily: 'var(--font-mono)', fontSize: '10px',
+        fontSize: '13px',
         color: isWarning ? color : 'var(--text-muted)',
         display: 'flex', alignItems: 'center', gap: '4px',
       }}>
         <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: color, flexShrink: 0 }}/>
-        {isWarning ? 'ABOVE THRESHOLD' : 'WITHIN RANGE'}
+        {isWarning ? 'Above threshold' : 'Within range'}
       </div>
     </div>
   )
@@ -57,22 +51,20 @@ function AlertExplanation({ human }) {
         gridTemplateColumns: '1.1fr 1.2fr 1.1fr',
       }}>
         {[
-          ['WHY THIS ALERT APPEARED', human.summary],
-          ['WHY IT IS RISKY', human.why_risky],
-          ['RECOMMENDED ACTION', human.recommended_action],
+          ['Why this alert appeared', human.summary],
+          ['Why it is risky', human.why_risky],
+          ['Recommended action', human.recommended_action],
         ].map(([label, value]) => (
           <div key={label} style={{
             padding: '12px',
-            borderRadius: '10px',
+            borderRadius: '8px',
             background: 'rgba(255,255,255,0.02)',
             border: '1px solid var(--border)',
           }}>
             <div style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '9px',
-              fontWeight: 600,
-              letterSpacing: '0.12em',
-              color: 'var(--text-muted)',
+              fontSize: '13px',
+              fontWeight: 500,
+              color: 'var(--text-secondary)',
               marginBottom: '8px',
             }}>
               {label}
@@ -125,7 +117,7 @@ function AlertRow({ record, delay }) {
 
   return (
     <div style={{
-      borderRadius: '12px',
+      borderRadius: '8px',
       background: 'rgba(229,83,75,0.04)',
       border: '1px solid rgba(229,83,75,0.15)',
       marginBottom: '8px',
@@ -143,7 +135,7 @@ function AlertRow({ record, delay }) {
         onMouseEnter={e => { e.currentTarget.style.background = 'rgba(229,83,75,0.08)' }}
         onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
       >
-        <div style={{ width: '7px', height: '7px', borderRadius: '50%', flexShrink: 0, background: '#e5534b', boxShadow: '0 0 6px #e5534b' }}/>
+        <div style={{ width: '7px', height: '7px', borderRadius: '50%', flexShrink: 0, background: '#e5534b',}}/>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: '13px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {(record.input_text || 'No prompt').slice(0, 90)}
@@ -193,7 +185,7 @@ export default function AlertsPage() {
 
   if (loading) {
     return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/>
@@ -217,14 +209,14 @@ export default function AlertsPage() {
 
       <div style={{ flex: 1, padding: '28px 32px', overflowY: 'auto' }}>
         <div style={{ marginBottom: '24px', animation: 'kpiIn 0.5s ease both' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Alerts</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>Alerts</h1>
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
             EMA-based degradation monitoring · Auto-refreshes every 10s
           </p>
         </div>
 
         <div style={{
-          padding: '14px 18px', borderRadius: '12px', marginBottom: '24px',
+          padding: '14px 18px', borderRadius: '8px', marginBottom: '24px',
           background: isDegrading ? 'rgba(229,83,75,0.07)' : 'rgba(79,178,134,0.05)',
           border: `1px solid ${isDegrading ? 'rgba(229,83,75,0.3)' : 'rgba(79,178,134,0.2)'}`,
           borderLeft: `4px solid ${isDegrading ? '#e5534b' : '#4fb286'}`,
@@ -234,15 +226,14 @@ export default function AlertsPage() {
           <div style={{
             width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0,
             background: isDegrading ? '#e5534b' : '#4fb286',
-            boxShadow: `0 0 8px ${isDegrading ? '#e5534b' : '#4fb286'}`,
             animation: isDegrading ? 'pulse 1.5s ease-in-out infinite' : 'none',
           }}/>
           <div>
             <div style={{
-              fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 700,
+              fontSize: '15px', fontWeight: 600,
               color: isDegrading ? '#e5534b' : '#4fb286', marginBottom: '2px',
             }}>
-              {isDegrading ? 'WARNING: DEGRADATION DETECTED' : 'OK: ALL SYSTEMS HEALTHY'}
+              {isDegrading ? 'Degradation detected' : 'All signals within range'}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
               {isDegrading
@@ -253,20 +244,19 @@ export default function AlertsPage() {
           </div>
         </div>
 
-        <div style={{
-          fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
-          letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '12px',
+        <h2 style={{
+          fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', marginBottom: '12px',
           animation: 'kpiIn 0.5s ease 0.1s both', opacity: 0,
-        }}>EMA HEALTH METRICS</div>
+        }}>EMA health metrics</h2>
 
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '12px', marginBottom: '28px',
         }}>
-          <EMACard label="EMA ENTROPY" value={trend?.ema_entropy || 0} threshold={0.75} higherIsBad={true} delay={100} />
-          <EMACard label="EMA AGREEMENT" value={trend?.ema_agreement || 0} threshold={0.5} higherIsBad={false} delay={160} />
-          <EMACard label="HIGH RISK RATE" value={trend?.ema_high_risk_rate || 0} threshold={0.4} higherIsBad={true} delay={220} />
-          <EMACard label="DEG. VELOCITY" value={trend?.degradation_velocity || 0} threshold={0.05} higherIsBad={true} delay={280} />
+          <EMACard label="EMA entropy" value={trend?.ema_entropy || 0} threshold={0.75} higherIsBad={true} delay={100} />
+          <EMACard label="EMA agreement" value={trend?.ema_agreement || 0} threshold={0.5} higherIsBad={false} delay={160} />
+          <EMACard label="High risk rate" value={trend?.ema_high_risk_rate || 0} threshold={0.4} higherIsBad={true} delay={220} />
+          <EMACard label="Degradation velocity" value={trend?.degradation_velocity || 0} threshold={0.05} higherIsBad={true} delay={280} />
         </div>
 
         <div style={{
@@ -275,18 +265,18 @@ export default function AlertsPage() {
           animation: 'kpiIn 0.5s ease 0.35s both', opacity: 0,
         }}>
           {[
-            { label: 'SIGNALS RECORDED', value: trend?.signals_count || kpis.total },
-            { label: 'TOTAL HIGH RISK',  value: kpis.highRisk },
-            { label: 'RISK PERCENTAGE',  value: `${kpis.riskPct}%` },
+            { label: 'Signals recorded', value: trend?.signals_count || kpis.total },
+            { label: 'Total high risk',  value: kpis.highRisk },
+            { label: 'Risk percentage',  value: `${kpis.riskPct}%` },
           ].map(({ label, value }) => (
             <div key={label} style={{
-              padding: '14px 16px', borderRadius: '10px',
+              padding: '14px 16px', borderRadius: '8px',
               background: 'var(--bg-card)', border: '1px solid var(--border)',
               display: 'flex', alignItems: 'center', gap: '12px',
             }}>
               <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)' }}>{value}</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>{label}</div>
+                <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>{value}</div>
               </div>
             </div>
           ))}
@@ -297,12 +287,12 @@ export default function AlertsPage() {
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             marginBottom: '12px',
           }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.14em', color: 'var(--text-muted)' }}>
-              HIGH-RISK INFERENCE FEED
-            </div>
+            <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
+              High-risk inference feed
+            </h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#e5534b', animation: 'pulse 1.5s ease-in-out infinite' }}/>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 {highRiskFeed.length} high-risk
               </span>
             </div>
@@ -310,9 +300,9 @@ export default function AlertsPage() {
 
           {highRiskFeed.length === 0 ? (
             <div style={{
-              padding: '40px', textAlign: 'center', borderRadius: '12px',
+              padding: '40px', textAlign: 'center', borderRadius: '8px',
               border: '1px dashed var(--border)',
-              fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--text-muted)',
+              fontSize: '14px', color: 'var(--text-muted)',
             }}>
               <div style={{ fontSize: '28px', marginBottom: '10px', opacity: 0.3 }}>✓</div>
               No high-risk inferences detected. System is healthy.

@@ -238,11 +238,10 @@ export default function Sidebar() {
         <div style={{ padding: '10px 16px 6px' }}>
           <Link to="/" style={{
             display: 'inline-flex', alignItems: 'center', gap: '5px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px', color: 'var(--text-muted)',
+            fontSize: '13px', color: 'var(--text-muted)',
             textDecoration: 'none', transition: 'color .15s',
           }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--accent-cyan)'}
+          onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
           onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
           >
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -278,8 +277,7 @@ export default function Sidebar() {
               width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
               background: 'var(--bg-elevated)', border: '1px solid var(--border-bright)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)',
+              fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)',
             }}>{initials}</div>
             <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
               <div style={{
@@ -287,8 +285,7 @@ export default function Sidebar() {
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{name}</div>
               <div style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '10px', color: 'var(--text-muted)',
+                fontSize: '12px', color: 'var(--text-muted)',
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{session?.plan || 'free'}</div>
             </div>

@@ -42,7 +42,7 @@ function AgentCard({ verdict, index }) {
 
   return (
     <div style={{
-      borderRadius: '10px', border: `1px solid ${isSkipped ? 'var(--border)' : `${color}30`}`,
+      borderRadius: '8px', border: `1px solid ${isSkipped ? 'var(--border)' : `${color}30`}`,
       background: isSkipped ? 'var(--bg-card)' : `${color}06`,
       overflow: 'hidden', marginBottom: '8px',
       animation: `kpiIn 0.4s ease ${index * 80}ms both`,
@@ -76,13 +76,13 @@ function AgentCard({ verdict, index }) {
         <div style={{ padding: '0 16px 14px', borderTop: '1px solid var(--border)' }}>
           {verdict.mitigation_strategy && (
             <div style={{ marginTop: '12px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '6px' }}>MITIGATION</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Mitigation</div>
               <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{verdict.mitigation_strategy}</div>
             </div>
           )}
           {verdict.evidence && Object.keys(verdict.evidence).length > 0 && (
             <div style={{ marginTop: '12px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '6px' }}>EVIDENCE</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '6px' }}>Evidence</div>
               <pre style={{ margin: 0, padding: '10px', borderRadius: '6px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--border)', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-secondary)', overflowX: 'auto', lineHeight: 1.5 }}>
                 {JSON.stringify(verdict.evidence, null, 2)}
               </pre>
@@ -148,13 +148,13 @@ export default function DiagnosePage() {
         {/* Header */}
         <div style={{ marginBottom: '20px', animation: 'kpiIn 0.5s ease both' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)' }}>Diagnose</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)' }}>Diagnose</h1>
             <span style={{
-              padding: '2px 9px', borderRadius: '20px', fontSize: '10px', fontWeight: 600,
-              fontFamily: 'var(--font-mono)', letterSpacing: '0.06em',
+              padding: '2px 9px', borderRadius: '4px', fontSize: '11px', fontWeight: 500,
+              fontFamily: 'var(--font-mono)', 
               background: 'rgba(229,83,75,0.08)', color: '#e5534b',
               border: '1px solid rgba(229,83,75,0.2)',
-            }}>FORENSICS</span>
+            }}>Forensics</span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '12px' }}>
             Post-incident forensics tool — paste saved outputs from a past failure to run the full DiagnosticJury and find root cause, agent verdicts, and mitigation strategy.
@@ -176,10 +176,10 @@ export default function DiagnosePage() {
 
         {/* Examples */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '20px', animation: 'kpiIn 0.5s ease 0.05s both', opacity: 0 }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', alignSelf: 'center', marginRight: '4px' }}>EXAMPLES</span>
+          <span style={{ fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center', marginRight: '4px' }}>Examples</span>
           {EXAMPLES.map(ex => (
             <button key={ex.label} onClick={() => { setPrompt(ex.prompt); setPrimary(ex.primary); setSecondary(ex.secondary); setSamples(''); setResult(null); setError('') }}
-              style={{ padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '11px', cursor: 'pointer', transition: 'all 0.12s ease' }}
+              style={{ padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '13px', cursor: 'pointer', transition: 'all 0.12s ease' }}
               onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'rgba(143,179,217,0.3)' }}
               onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--border)' }}
             >{ex.label}</button>
@@ -191,13 +191,13 @@ export default function DiagnosePage() {
           {/* Left — Input */}
           <div style={{ animation: 'kpiIn 0.5s ease 0.1s both', opacity: 0 }}>
             {[
-              { label: 'PROMPT', value: prompt, set: setPrompt, placeholder: 'Enter the prompt sent to the LLM', rows: 3 },
-              { label: 'PRIMARY OUTPUT', value: primary, set: setPrimary, placeholder: 'Model\'s primary response', rows: 3 },
-              { label: 'SECONDARY OUTPUT (optional)', value: secondary, set: setSecondary, placeholder: 'Second model or alternative response', rows: 2 },
-              { label: 'SAMPLED OUTPUTS (optional, one per line)', value: samples, set: setSamples, placeholder: 'output1\noutput2\noutput3', rows: 3 },
+              { label: 'Prompt', value: prompt, set: setPrompt, placeholder: 'Enter the prompt sent to the LLM', rows: 3 },
+              { label: 'Primary output', value: primary, set: setPrimary, placeholder: 'Model\'s primary response', rows: 3 },
+              { label: 'Secondary output (optional)', value: secondary, set: setSecondary, placeholder: 'Second model or alternative response', rows: 2 },
+              { label: 'Sampled outputs (optional, one per line)', value: samples, set: setSamples, placeholder: 'output1\noutput2\noutput3', rows: 3 },
             ].map(({ label, value, set, placeholder, rows }) => (
               <div key={label} style={{ marginBottom: '12px' }}>
-                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>{label}</label>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: '6px' }}>{label}</label>
                 <textarea value={value} onChange={e => set(e.target.value)} placeholder={placeholder} rows={rows} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: '12px', lineHeight: 1.6, boxSizing: 'border-box', resize: 'vertical' }} />
               </div>
             ))}
@@ -210,9 +210,9 @@ export default function DiagnosePage() {
 
             <button
               onClick={handleDiagnose} disabled={loading}
-              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', background: loading ? 'rgba(143,179,217,0.1)' : 'rgba(143,179,217,0.15)', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', transition: 'all 0.15s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-              onMouseEnter={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.22)')}
-              onMouseLeave={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.15)')}
+              style={{ width: '100%', padding: '12px', borderRadius: '8px', border: 'none', background: loading ? 'var(--bg-elevated)' : 'var(--text-primary)', color: loading ? 'var(--text-secondary)' : 'var(--bg-primary)', fontFamily: 'var(--font-body)', fontSize: '14.5px', fontWeight: 500, cursor: loading ? 'not-allowed' : 'pointer', transition: 'all 0.15s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+              onMouseEnter={e => !loading && (e.currentTarget.style.background = '#ffffff')}
+              onMouseLeave={e => !loading && (e.currentTarget.style.background = 'var(--text-primary)')}
             >
               {loading && <svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent-cyan)" strokeWidth="2" strokeLinecap="round"/></svg>}
               {loading ? 'Running DiagnosticJury...' : '⚖  Run DiagnosticJury'}
@@ -222,7 +222,7 @@ export default function DiagnosePage() {
           {/* Right — Results */}
           <div>
             {!result ? (
-              <div style={{ height: '100%', minHeight: '300px', border: '1px dashed var(--border)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
+              <div style={{ height: '100%', minHeight: '300px', border: '1px dashed var(--border)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '10px', color: 'var(--text-muted)', fontSize: '14px' }}>
                 <div style={{ fontSize: '28px', opacity: 0.3 }}>⚖</div>
                 <div>Jury verdict will appear here</div>
               </div>
@@ -237,10 +237,10 @@ export default function DiagnosePage() {
 
                 {/* Primary verdict */}
                 {primary_verdict.agent_name && (
-                  <div style={{ padding: '14px 16px', borderRadius: '10px', background: `${pvColor}08`, border: `1px solid ${pvColor}25`, marginBottom: '14px', animation: 'kpiIn 0.35s ease 0.05s both' }}>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: '8px' }}>PRIMARY VERDICT</div>
+                  <div style={{ padding: '14px 16px', borderRadius: '8px', background: `${pvColor}08`, border: `1px solid ${pvColor}25`, marginBottom: '14px', animation: 'kpiIn 0.35s ease 0.05s both' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>Primary verdict</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700, color: pvColor }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, color: pvColor }}>
                         {primary_verdict.root_cause?.replace(/_/g, ' ')}
                       </span>
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>by {primary_verdict.agent_name}</span>
@@ -256,10 +256,10 @@ export default function DiagnosePage() {
 
                 {/* Jury confidence */}
                 {jury.jury_confidence !== undefined && (
-                  <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '12px', animation: 'kpiIn 0.35s ease 0.1s both' }}>
+                  <div style={{ padding: '12px 16px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '12px', animation: 'kpiIn 0.35s ease 0.1s both' }}>
                     <div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '4px' }}>JURY CONFIDENCE</div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 800, color: 'var(--accent-cyan)' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>Jury confidence</div>
+                      <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '20px', fontWeight: 600, color: 'var(--accent-cyan)' }}>
                         {(jury.jury_confidence * 100).toFixed(0)}%
                       </div>
                     </div>
@@ -271,7 +271,7 @@ export default function DiagnosePage() {
 
                 {/* Summary */}
                 {jury.failure_summary && (
-                  <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginBottom: '14px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, animation: 'kpiIn 0.35s ease 0.15s both' }}>
+                  <div style={{ padding: '12px 16px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)', marginBottom: '14px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, animation: 'kpiIn 0.35s ease 0.15s both' }}>
                     {jury.failure_summary}
                   </div>
                 )}
@@ -283,7 +283,7 @@ export default function DiagnosePage() {
                 />
 
                 {/* Agent cards */}
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', color: 'var(--text-muted)', marginTop: '16px', marginBottom: '8px' }}>ALL AGENTS</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '16px', marginBottom: '8px' }}>All agents</div>
                 {agents.map((v, i) => <AgentCard key={v.agent_name || i} verdict={v} index={i} />)}
 
               </div>

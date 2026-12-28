@@ -13,12 +13,11 @@ const ARCHETYPE_COLOR = {
 function MetricCard({ label, value, color, desc }) {
   return (
     <div style={{
-      padding: '16px', borderRadius: '10px',
+      padding: '16px', borderRadius: '8px',
       background: 'var(--bg-card)', border: '1px solid var(--border)',
-      borderTop: `2px solid ${color}`,
     }}>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>{label}</div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 800, color, lineHeight: 1, marginBottom: '4px' }}>{value}</div>
+      <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>{label}</div>
+      <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', fontSize: '22px', fontWeight: 600, color, lineHeight: 1, marginBottom: '4px' }}>{value}</div>
       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{desc}</div>
     </div>
   )
@@ -77,13 +76,13 @@ export default function AnalyzePage() {
         {/* Header */}
         <div style={{ marginBottom: '20px', animation: 'kpiIn 0.5s ease both' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-primary)' }}>Signal Inspector</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', lineHeight: 1.1, fontSize: '28px', fontWeight: 600, color: 'var(--text-primary)' }}>Signal Inspector</h1>
             <span style={{
-              padding: '2px 9px', borderRadius: '20px', fontSize: '10px', fontWeight: 600,
-              fontFamily: 'var(--font-mono)', letterSpacing: '0.06em',
+              padding: '2px 9px', borderRadius: '4px', fontSize: '11px', fontWeight: 500,
+              fontFamily: 'var(--font-mono)', 
               background: 'rgba(143,179,217,0.08)', color: 'var(--accent-cyan)',
               border: '1px solid rgba(143,179,217,0.18)',
-            }}>DEV TOOL</span>
+            }}>Dev tool</span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '12px' }}>
             Paste pre-existing LLM outputs to extract failure signals — agreement score, entropy, FSV, archetype classification.
@@ -110,8 +109,8 @@ export default function AnalyzePage() {
 
             {/* Sampled outputs */}
             <div style={{ marginBottom: '14px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                SAMPLED OUTPUTS <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>(one per line, min 2)</span>
+              <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+                Sampled outputs <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>(one per line, min 2)</span>
               </label>
               <textarea
                 value={outputs}
@@ -129,8 +128,8 @@ export default function AnalyzePage() {
 
             {/* Primary output */}
             <div style={{ marginBottom: '14px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                PRIMARY MODEL OUTPUT
+              <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+                Primary model output
               </label>
               <input
                 value={primary}
@@ -147,8 +146,8 @@ export default function AnalyzePage() {
 
             {/* Secondary output */}
             <div style={{ marginBottom: '18px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                SECONDARY MODEL OUTPUT <span style={{ fontWeight: 400 }}>(optional)</span>
+              <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
+                Secondary model output <span style={{ fontWeight: 400 }}>(optional)</span>
               </label>
               <input
                 value={secondary}
@@ -176,23 +175,23 @@ export default function AnalyzePage() {
               disabled={loading}
               style={{
                 width: '100%', padding: '12px', borderRadius: '8px',
-                border: 'none', background: loading ? 'rgba(143,179,217,0.1)' : 'rgba(143,179,217,0.15)',
-                color: 'var(--accent-cyan)',
-                fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600,
+                border: 'none', background: loading ? 'var(--bg-elevated)' : 'var(--text-primary)',
+                color: loading ? 'var(--text-secondary)' : 'var(--bg-primary)',
+                fontFamily: 'var(--font-body)', fontSize: '14.5px', fontWeight: 500,
                 cursor: loading ? 'not-allowed' : 'pointer',
                 transition: 'all 0.15s ease',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
               }}
-              onMouseEnter={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.22)')}
-              onMouseLeave={e => !loading && (e.currentTarget.style.background = 'rgba(143,179,217,0.15)')}
+              onMouseEnter={e => !loading && (e.currentTarget.style.background = '#ffffff')}
+              onMouseLeave={e => !loading && (e.currentTarget.style.background = 'var(--text-primary)')}
             >
               {loading && <svg style={{ animation: 'spin 1s linear infinite' }} width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(143,179,217,0.2)" strokeWidth="2"/><path d="M12 2a10 10 0 0 1 10 10" stroke="var(--accent-cyan)" strokeWidth="2" strokeLinecap="round"/></svg>}
-              {loading ? 'Running analysis...' : '▶  Run Analysis'}
+              {loading ? 'Running analysis...' : 'Run analysis'}
             </button>
 
             {/* Quick load examples */}
             <div style={{ marginTop: '16px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '8px', letterSpacing: '0.1em' }}>QUICK LOAD</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px', }}>Quick load</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {[
                   { label: 'Stable', outputs: 'Paris\nParis\nParis\nParis', primary: 'Paris is the capital of France.', secondary: 'The capital city of France is Paris.' },
@@ -202,7 +201,7 @@ export default function AnalyzePage() {
                   <button key={ex.label} onClick={() => { setOutputs(ex.outputs); setPrimary(ex.primary); setSecondary(ex.secondary); setResult(null); setError('') }} style={{
                     padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--border)',
                     background: 'var(--bg-hover)', color: 'var(--text-muted)',
-                    fontFamily: 'var(--font-mono)', fontSize: '11px',
+                    fontFamily: 'var(--font-body)', fontSize: '13px',
                     cursor: 'pointer', transition: 'all 0.12s ease',
                   }}>
                     {ex.label}
@@ -217,10 +216,10 @@ export default function AnalyzePage() {
             {!result ? (
               <div style={{
                 height: '100%', minHeight: '300px',
-                border: '1px dashed var(--border)', borderRadius: '12px',
+                border: '1px dashed var(--border)', borderRadius: '8px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexDirection: 'column', gap: '10px',
-                color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '13px',
+                color: 'var(--text-muted)', fontSize: '14px',
               }}>
                 <div style={{ fontSize: '28px', opacity: 0.3 }}>◎</div>
                 <div>Results will appear here</div>
@@ -230,12 +229,12 @@ export default function AnalyzePage() {
 
                 {/* Archetype */}
                 <div style={{
-                  padding: '14px 16px', borderRadius: '10px', marginBottom: '14px',
+                  padding: '14px 16px', borderRadius: '8px', marginBottom: '14px',
                   background: `${archetypeColor}10`, border: `1px solid ${archetypeColor}30`,
                   display: 'flex', alignItems: 'center', gap: '10px',
                 }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: archetypeColor, boxShadow: `0 0 8px ${archetypeColor}` }}/>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700, color: archetypeColor }}>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: archetypeColor,}}/>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, color: archetypeColor }}>
                     {archetype.replace(/_/g, ' ')}
                   </span>
                   {fsv.high_failure_risk && (
@@ -247,15 +246,15 @@ export default function AnalyzePage() {
 
                 {/* KPI grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
-                  <MetricCard label="ENTROPY" value={(fsv.entropy_score || 0).toFixed(3)} color={fsv.entropy_score > 0.75 ? '#e5534b' : '#4fb286'} desc={fsv.entropy_score > 0.75 ? 'Above threshold' : 'Within range'} />
-                  <MetricCard label="AGREEMENT" value={(fsv.agreement_score || 0).toFixed(3)} color={fsv.agreement_score < 0.5 ? '#d9b44a' : '#4fb286'} desc={fsv.agreement_score < 0.5 ? 'Low agreement' : 'Stable'} />
-                  <MetricCard label="FSD SCORE" value={(fsv.fsd_score || 0).toFixed(3)} color="var(--accent-cyan)" desc="Dominance gap" />
-                  <MetricCard label="ENSEMBLE" value={fsv.ensemble_disagreement ? 'DISAGREE' : 'AGREE'} color={fsv.ensemble_disagreement ? '#e5534b' : '#4fb286'} desc={`Similarity: ${(fsv.ensemble_similarity || 0).toFixed(3)}`} />
+                  <MetricCard label="Entropy" value={(fsv.entropy_score || 0).toFixed(3)} color={fsv.entropy_score > 0.75 ? '#e5534b' : '#4fb286'} desc={fsv.entropy_score > 0.75 ? 'Above threshold' : 'Within range'} />
+                  <MetricCard label="Agreement" value={(fsv.agreement_score || 0).toFixed(3)} color={fsv.agreement_score < 0.5 ? '#d9b44a' : '#4fb286'} desc={fsv.agreement_score < 0.5 ? 'Low agreement' : 'Stable'} />
+                  <MetricCard label="FSD score" value={(fsv.fsd_score || 0).toFixed(3)} color="var(--accent-cyan)" desc="Dominance gap" />
+                  <MetricCard label="Ensemble" value={fsv.ensemble_disagreement ? 'DISAGREE' : 'AGREE'} color={fsv.ensemble_disagreement ? '#e5534b' : '#4fb286'} desc={`Similarity: ${(fsv.ensemble_similarity || 0).toFixed(3)}`} />
                 </div>
 
                 {/* Radar chart */}
-                <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', color: 'var(--text-muted)', marginBottom: '8px' }}>SIGNAL RADAR</div>
+                <div style={{ padding: '16px', borderRadius: '8px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Signal radar</div>
                   <ResponsiveContainer width="100%" height={180}>
                     <RadarChart data={radarData}>
                       <PolarGrid stroke="rgba(255,255,255,0.06)" />
