@@ -194,6 +194,12 @@ scripts/*
 !scripts/benignaug_build_trainset.py
 # Operator recovery: read your own API key when Google sign-in is down
 !scripts/show_api_key.py
+# Release tooling run by CI and the publish workflow (WP-021). release_check.py and
+# verify_package_artifacts.py are tracked by force; listing them here keeps a new
+# release script from being left out of a commit, as happened to the checker in PR #25.
+!scripts/release_check.py
+!scripts/verify_package_artifacts.py
+!scripts/check_release_version.py
 
 # Node / frontend dependencies are restored by `npm install` — never commit.
 node_modules/

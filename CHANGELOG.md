@@ -4,9 +4,96 @@ All notable changes to FIE (Failure Intelligence Engine) are documented here.
 
 ---
 
-## [Unreleased] — output monitor is warn-only
+## [1.19.0] — installable release, verified models, warn-only output monitor (not yet published; prepared 2026-12-28)
 
-### Changed — behaviour (read this if you use `mode="correct"`)
+This release replaces 1.18.0, which cannot be imported after a plain `pip install fie-sdk`
+(`ModuleNotFoundError: No module named 'starlette'`). Publishing it is the maintainer's
+action; the date above becomes the release date then.
+
+### Upgrade notes
+
+- **`[ml]` and `[all]` now need Python 3.10 or later.** They pin `scikit-learn==1.7.2`, the
+  version the default PAIR v6.3b classifier was saved with; scikit-learn 1.7.2 itself needs
+  Python 3.10. The base install still supports Python 3.9.
+- **`mode="correct"` no longer replaces your model's answer.** See "Output monitor" below.
+- **Redis-backed sessions are stored as JSON, not pickle.** Sessions written by 1.18.0 are not
+  read: each starts empty (a warning is logged) until it expires.
+- **`ScanResult.degraded_layers` also lists layers that could not run** (missing dependency,
+  missing or rejected model), not only layers that failed while running.
+
+### Fixed — installation and packaging
+
+- **`import fie` works on a base install.** The FastAPI integration is loaded only when it is
+  used. `FIEMiddleware` needs the new `[fastapi]` extra (`pip install "fie-sdk[fastapi]"`);
+  without it the import fails with a message that names the extra.
+- **`[ml]` uses ONNX Runtime and `tokenizers` for sentence embeddings** instead of
+  sentence-transformers and torch. The torch backend is still available through the `[torch]`
+  extra and `FIE_EMBED_BACKEND=torch`. Equivalence is checked by
+  `scripts/verify_onnx_equivalence.py`.
+- **`tokenizers` is capped below 1.0.** 1.0 removed `Tokenizer.enable_truncation`, which the
+  ONNX encoder calls; with it installed the semantic classifier did not load.
+- **The wheel holds exactly the approved model files.** It is built from the model list in
+  `scripts/model_manifest.json`, each file checked against its size and SHA-256, plus a derived
+  `fie/models/MANIFEST.json`. A missing or altered file fails the build. The source
+  distribution holds only what a wheel build needs.
+- **Models are loaded only after their digest matches the package manifest.** A file that does
+  not match, or is not listed, is never deserialized; the layer reports it as unavailable and
+  nothing falls back to another file.
+- **The 1.18.0 wheel's `meta_clf.pkl` is not the file in the model manifest** (different size,
+  digest and side-car). It is most likely the meta-classifier from before the fix below. 1.19.0
+  ships the manifest's file.
+
+### Changed — detection
+
+- **Meta-classifier features.** Its feature names referred to layers that had since been
+  renamed or merged, so 6 of its 11 inputs were always zero, including the PAIR classifier's
+  score. It now reads 12 features, all present, and was retrained on balanced data. On 384
+  prompts it moved confidences but changed no verdict (paired bootstrap, p = 1.00).
+  `FIE_DISABLE_META=1` turns it off for comparison.
+- **Many-shot layer: no catastrophic backtracking.** Two patterns backtracked
+  super-linearly on crafted input (about 40 s for a 1 KB prompt in a test run), blocking the
+  whole process. They are replaced by a linear-time scan that tries matches in the same order,
+  so verdicts are unchanged (checked by a differential test against the old patterns).
+- **Scan cache.** The cache key is the exact prompt; it used to fold case and surrounding
+  whitespace, so two different prompts could share a cached verdict. The key also covers the
+  output, threshold and Llama Guard settings, and a result with degraded layers is not cached.
+
+### Added — truthful results and policy
+
+- **`ScanResult` schema 2** (additive): `coverage` (`full` / `partial` / `bypassed`, with the
+  state of each of the twelve layers), `zone`, `decided_by`, and `models` (which model file
+  produced the verdict, by digest). `to_dict()` on `ScanResult`, `LiteScanResult` and
+  `GuardResult`. New exports: `ScanCoverage`, `ModelIdentity`.
+- **`fie.policy`**: `Policy`, `PolicyDecision`, `decide()`, with presets `compat@1`, `strict@1`
+  and `review@1`. `preflight_check` applies the policy (`FIE_POLICY`, default `compat@1`, which
+  makes the same allow/block decision as before for the same scan result). The CLI shows
+  coverage and the policy decision.
+
+### Fixed — security
+
+- **`FIEMiddleware` scans more of a JSON body**, whatever the content type: every top-level
+  string in `prompt`, `input`, `query`, `message`, `text` and `content`, and the text of every
+  `messages[]` entry (a string, or blocks of `type: "text"`). It blocks on the first attack. It
+  used to scan one field, so an attack in another field passed. **Still not scanned:** nested
+  objects, a `system` field, list-valued `input` or `prompt`, and other block types such as
+  `input_text`. Put the text you want checked in one of the fields above.
+- **Sessions in Redis are JSON** (see Upgrade notes): a writable Redis can no longer run code
+  in the process through a pickled session.
+- **Slack alert failures log the exception type only**, not a message that could contain the
+  webhook URL.
+- Generic exception handlers were replaced by structured degradation logs that name the
+  capability, its impact and the reason.
+
+### Not changed in this release
+
+- The SDK still makes network calls on its own: a telemetry ping at `import fie` (off with
+  `FIE_NO_TELEMETRY=1`), translation of some non-English prompts, an encoder download when the
+  file is missing (off with `FIE_NO_AUTO_DOWNLOAD=1`), and an LLM tiebreaker call when
+  `GROQ_API_KEY` is set. Turning all of these off by default is planned for 2.0.
+
+### Output monitor — warn-only
+
+#### Changed — behaviour (read this if you use `mode="correct"`)
 
 - **`correct` mode no longer replaces your model's answer** (`fie.monitor`,
   `fie.integrations.openai.Client`, `fie.integrations.anthropic.Client`). It still waits for

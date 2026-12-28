@@ -66,6 +66,9 @@ python scripts/download_models.py   # fetches the models and verifies each one's
 pip install ".[ml]"                 # the [ml] extra enables the semantic classifier
 ```
 
+The `[ml]` extra needs Python 3.10 or later: it pins scikit-learn 1.7.2, the version the
+shipped classifier was saved with. The base install works on Python 3.9.
+
 Then guard any LLM call:
 
 ```python

@@ -1756,3 +1756,33 @@ The stage report is local only (`worklog/reports/2026-10-27_S0b_finalize_and_FEV
   - **When it warns.** An attack diagnosis; an answer that disagrees with a clear majority; models that disagree with each other; or a jury diagnosis of at least 0.45, the monitor's own minimum.
   - **Side effect.** The jury's LLM intent check had been skipped by the defect. It now runs, which adds one Groq call per checked answer.
 - **Next free decision number: D-069.**
+
+---
+
+## 16. WP-021 Phase 4 (2026-12-28): version and release preparation for 1.19.0
+
+**Status:** implemented and verified locally. **NOT COMMITTED.** Nothing tagged or published.
+**Report:** [EXECUTION_021_phase4-release-prep.md](EXECUTION_REPORTS/EXECUTION_021_phase4-release-prep.md)
+(`evidence/WP021/phase4/`). Approved by the owner as the first package of
+[PLAN_PROGRAM_TOOL_SURFACES.md](IMPLEMENTATION_PLANS/PLAN_PROGRAM_TOOL_SURFACES.md).
+
+- **D-076 — Versions.** *Approved by the owner (2026-12-28), with the plan's recommended answer.*
+  1.19.0 now (this phase); 2.0.0 at the SDK milestone (Decision/Guard, hermetic default).
+  Implemented: `pyproject.toml` version 1.19.0.
+- **Done:** `scikit-learn==1.7.2` in `[ml]` and `[all]` (the default PAIR v6.3b pickle records
+  1.7.2, read from bytes without deserializing; equal to `requirements.txt`). Consequence:
+  `[ml]`/`[all]` need Python 3.10+; the base install keeps `>=3.9`. `scripts/check_release_version.py`
+  and two publish-workflow changes: AC-21 (refuse a version PyPI has, before the build; a tag must
+  be `v<version>`) and AC-22 (installed-wheel gate on the exact files, digests re-checked just
+  before upload). Changelog `[1.19.0]`; README note on `[ml]`.
+- **Verified:** suite 1,779 → 1,818 passed, 0 failed (39 new tests; 3 mutation checks caught).
+  Canonical eval before and after: counts match, 11/11 record files byte-identical to BL-0002
+  (the after run is `canonical=False` only because `pyproject.toml` is uncommitted). Archive gate
+  PASSED; `twine check` PASSED; wheel reproducible (`1ad5ef08…`). The installed-wheel gate was not
+  run locally (needs an index); it runs in CI.
+- **ECC review:** one real error fixed in the changelog (`FIEMiddleware` does not scan `system`,
+  nested objects or list-valued `input`/`prompt`); two low findings fixed.
+- **Open (owner):** publish 1.19.0 (tag `v1.19.0`); W21-6 (yank 1.18.0); the PyPI `description`
+  claims (WP-006); `FIEMiddleware` field coverage (WP-025/WP-023).
+- **Decision numbers.** D-069 to D-075 and D-077 to D-086 stay reserved for the proposals in
+  PLAN_PROGRAM_TOOL_SURFACES §5 until the owner answers them. **Next free number after those: D-087.**

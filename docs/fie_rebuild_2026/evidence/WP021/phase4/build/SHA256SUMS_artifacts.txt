@@ -1,0 +1,3 @@
+1ad5ef08369a70ba20ca3a8cbf96b0ccfaf47607ed435821256f80821a776e8d dist/fie_sdk-1.19.0-py3-none-any.whl
+9853eed0a21d090d0bbc46715737dc97ec9ddd6e79f1d1b5597f7c5783b01606 dist/fie_sdk-1.19.0.tar.gz
+1ad5ef08369a70ba20ca3a8cbf96b0ccfaf47607ed435821256f80821a776e8d dist2/fie_sdk-1.19.0-py3-none-any.whl
