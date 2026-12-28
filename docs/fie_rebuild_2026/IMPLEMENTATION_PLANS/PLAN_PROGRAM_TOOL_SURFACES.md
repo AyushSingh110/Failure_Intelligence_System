@@ -3,7 +3,8 @@
 | | |
 |---|---|
 | Status | **Proposed. Nothing in it is approved.** Each work package (WP) starts only after the owner approves it, one session per WP, one execution report each |
-| Status update (2026-12-28) | **WP-021 Phase 4 approved and implemented** (uncommitted; [EXECUTION_021_phase4-release-prep.md](../EXECUTION_REPORTS/EXECUTION_021_phase4-release-prep.md)). **D-076 approved.** Every other WP and decision is still proposed |
+| Status update (2026-12-28) | **WP-021 Phase 4 approved and implemented** (committed `e67e141`; [EXECUTION_021_phase4-release-prep.md](../EXECUTION_REPORTS/EXECUTION_021_phase4-release-prep.md)). **D-076 approved.** |
+| Status update (2026-12-28, later) | **WP-023 approved and implemented** (uncommitted; [EXECUTION_023_security-hotfix.md](../EXECUTION_REPORTS/EXECUTION_023_security-hotfix.md)). **D-078, D-082, D-083, D-086 approved** with the recommended answers. WP-032 (dependency upgrades) proposed. Every other WP and decision is still proposed |
 | Date | 2026-12-28 |
 | Owner request | Ship FIE as a tool: Python SDK, hosted scan API, MCP server for AI agents, self-host image + CLI (all four chosen 2026-12-28) |
 | Git at writing | `9487309` on `rebuild/wp-001-eval-harness`, clean |

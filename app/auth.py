@@ -248,27 +248,42 @@ def get_all_users() -> list[dict]:
 
 def increment_usage(tenant_id: str) -> bool:
     """
-    Increments call counter for a user.
-    Returns True if within limit, False if exceeded.
-    Admin users have no limit (calls_limit=999999).
+    Spend one call from the tenant's plan. True if it was within the limit.
+
+    The check and the increment are one conditional update (WP-023): the counter
+    is raised only while `calls_used < calls_limit`, so concurrent requests can
+    never spend more than the remaining calls. Reading first and writing after,
+    as before, let every request that read the same count through.
+
+    Admin users have no limit. Without a users store (local, in-memory mode) or
+    for an unknown tenant nothing is counted and the call is allowed, as before.
     """
     collection = _get_users_collection()
     if collection is None:
-        return True  # fail open — never block on DB error
+        return True  # no users store: nothing to count against
 
     user = collection.find_one({"tenant_id": tenant_id})
     if not user:
         return True
 
-    if not user.get("is_admin"):
-        if user.get("calls_used", 0) >= user.get("calls_limit", 1000):
-            logger.warning("Usage limit exceeded for a tenant")
-            return False
+    if user.get("is_admin"):
+        collection.update_one({"tenant_id": tenant_id}, {"$inc": {"calls_used": 1}})
+        return True
 
-    collection.update_one(
-        {"tenant_id": tenant_id},
-        {"$inc": {"calls_used": 1}}
+    if "calls_used" not in user:
+        # A conditional `$lt` never matches a missing field, so create it first.
+        collection.update_one(
+            {"tenant_id": tenant_id, "calls_used": {"$exists": False}},
+            {"$set": {"calls_used": 0}},
+        )
+    limit = user.get("calls_limit", 1000)
+    result = collection.update_one(
+        {"tenant_id": tenant_id, "calls_used": {"$lt": limit}},
+        {"$inc": {"calls_used": 1}},
     )
+    if getattr(result, "matched_count", 0) != 1:
+        logger.warning("Usage limit exceeded for a tenant")
+        return False
     return True
 
 

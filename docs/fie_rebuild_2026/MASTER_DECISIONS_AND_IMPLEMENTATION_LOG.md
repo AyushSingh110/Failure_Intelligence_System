@@ -1786,3 +1786,35 @@ The stage report is local only (`worklog/reports/2026-10-27_S0b_finalize_and_FEV
   claims (WP-006); `FIEMiddleware` field coverage (WP-025/WP-023).
 - **Decision numbers.** D-069 to D-075 and D-077 to D-086 stay reserved for the proposals in
   PLAN_PROGRAM_TOOL_SURFACES §5 until the owner answers them. **Next free number after those: D-087.**
+
+## 17. WP-023 (2026-12-28): security hotfix — server, deploy and CI
+
+**Status:** implemented and verified locally. **NOT COMMITTED.** Nothing pushed or deployed.
+**Report:** [EXECUTION_023_security-hotfix.md](EXECUTION_REPORTS/EXECUTION_023_security-hotfix.md)
+(`evidence/WP023/`). Approved by the owner ("yaaa go with that"), with approved network use for
+this stage only: read-only `gh api` tag lookups and one local `pip-audit` run.
+
+- **D-078 — `/monitor` input guard on exception.** *Approved (2026-12-28), recommended answer.*
+  Fail closed: an exception, or `scan_failed` without a block, returns 503.
+- **D-082 — Admin threshold route.** *Approved (2026-12-28), recommended answer.* Writes of
+  `scan_threshold` are refused (403, nothing written, `refused` event); shared thresholds change
+  only by release. The `block_enabled` warn-only switch is kept as an emergency control.
+- **D-083 — CI supply chain.** *Approved (2026-12-28), recommended answer.* All actions pinned to
+  commit SHAs; `pip-audit` enforcing against a reviewed, annotated list
+  (`.github/pip-audit-known.txt`, 50 IDs); PyPI trusted publishing is the owner's action (open).
+- **D-086 — Gradio demo.** *Approved (2026-12-28), recommended answer.* Kept with caps: 8,000-char
+  prompts, sliding-window limits (per client behind a trusted proxy count, otherwise a shared
+  budget), queue concurrency 4 / size 64. Retire once `/v1/scan` is public.
+- **Also done:** 1 MiB request-body cap (413/400); proxy-aware client address
+  (`FIE_TRUSTED_PROXY_HOPS`, default 0 = ignore `X-Forwarded-For`); atomic quota charged before
+  the scan; unused `cors_origins` removed. No `fie/`, `engine/`, `storage/` or `evals/` file changed.
+- **Verified:** suite 1,818 → 1,856 tests, 1 failure = the by-design dirty-tree tripwire (38 new
+  tests; 3/3 mutations caught). Canonical eval: counts match, 11/11 record files byte-identical
+  to BL-0002 (`canonical=False` only because measured paths are uncommitted).
+- **Audit:** 74 findings, 49 IDs, 12 packages; 43 IDs have a fix. **WP-032 (dependency upgrades)
+  proposed**, not approved.
+- **ECC security review:** multi-line `X-Forwarded-For` spoofing and the shared-proxy demo lockout
+  fixed; pre-existing fail-opens (Playground guard, quota exception), `deploy/huggingface/app.py`
+  without limits and `fie_config.load_from_db` missing `global _scan_threshold` left open.
+- **Decision numbers.** D-069 to D-075, D-077, D-079 to D-081, D-084 and D-085 stay reserved as
+  proposals. **Next free number: D-087.**

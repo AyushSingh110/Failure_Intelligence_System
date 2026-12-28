@@ -1,0 +1,10 @@
+{
+ "git_head": "e67e141, clean tree",
+ "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+ "tests": 1818,
+ "failures": 0,
+ "errors": 0,
+ "skipped": 24,
+ "time_s": 248.5,
+ "failing_tests": []
+}

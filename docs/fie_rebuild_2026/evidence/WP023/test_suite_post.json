@@ -1,0 +1,13 @@
+{
+ "git_head": "e67e141 plus the uncommitted WP-023 change",
+ "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+ "tests": 1856,
+ "failures": 1,
+ "errors": 0,
+ "skipped": 24,
+ "time_s": 204.0,
+ "failing_tests": [
+  "tests.test_runtime_policy::test_detector_source_files_are_untouched"
+ ],
+ "note": "The one failure is the tripwire test_detector_source_files_are_untouched, which fails by design while app/ has uncommitted changes and passes once the owner commits. 38 tests added (tests/security/test_wp023_hotfix.py)."
+}
