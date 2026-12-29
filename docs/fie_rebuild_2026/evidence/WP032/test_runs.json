@@ -1,0 +1,56 @@
+{
+ "baseline_pre": {
+  "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+  "tests": 1856,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 24,
+  "time_s": 146.5,
+  "failing_tests": [],
+  "git_head": "8ab8672, clean",
+  "environment": "default Python 3.13 (old pins)"
+ },
+ "venv_first_run": {
+  "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+  "tests": 1861,
+  "failures": 4,
+  "errors": 0,
+  "skipped": 24,
+  "time_s": 1122.2,
+  "failing_tests": [
+   "tests.security.test_performance_budget::test_authentication_and_scope_cost",
+   "tests.security.test_route_matrix::test_every_route_is_listed",
+   "tests.security.test_route_matrix::test_every_route_declares_its_policy",
+   "tests.test_many_shot_redos::test_adversarial_whitespace_finishes_quickly[many short turns]"
+  ],
+  "git_head": "8ab8672 plus WP-032 pins, before the route-matrix fix",
+  "environment": "venv layered over default Python 3.13 with the new pins",
+  "note": "2 route-matrix failures were real (FastAPI 0.162 keeps included routers as wrappers in app.routes) and were fixed in the test. 2 timing failures were machine load: the same tests failed on the old pins in the default env at the same time and pass 3/3 when the machine is quiet."
+ },
+ "final_default_env": {
+  "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+  "tests": 1861,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 24,
+  "time_s": 607.6,
+  "failing_tests": [],
+  "git_head": "8ab8672 plus the WP-032 change",
+  "environment": "default Python 3.13 (old pins)",
+  "note": "Collected before tests/test_wp032_dependency_pins.py (4 tests) was added; those pass separately in this env."
+ },
+ "final_upgraded_venv": {
+  "command": "env -u OLLAMA_MODELS python -m pytest tests/ -m \"not network\" -p no:cacheprovider -q",
+  "tests": 1865,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 24,
+  "time_s": 417.9,
+  "failing_tests": [
+   "tests.test_many_shot_redos::test_adversarial_whitespace_finishes_quickly[many short turns]"
+  ],
+  "git_head": "8ab8672 plus the WP-032 change",
+  "environment": "venv layered over default Python 3.13 with the new pins",
+  "note": "The one failure is the ReDoS timing case (fie/layers/many_shot.py only, no upgraded package involved) under machine load; it and the performance budget pass 3/3 in both envs when re-run alone."
+ }
+}

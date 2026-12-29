@@ -71,9 +71,23 @@ PROTECTED = sorted(k for k, v in EXPECTED.items() if v in (TENANT, ADMIN))
 ADMIN_ONLY = sorted(k for k, v in EXPECTED.items() if v == ADMIN)
 
 
+def _routes(app):
+    """Every route of the app, with its full path and effective dependencies.
+
+    FastAPI up to 0.115 copied included routers' routes into app.routes. Newer
+    releases (0.162 in WP-032) keep included routers as private wrappers there;
+    their public iter_route_contexts() yields one context per route, with the
+    prefixed path, methods and effective dependant."""
+    try:
+        from fastapi.routing import iter_route_contexts
+    except ImportError:
+        return list(app.routes)
+    return list(iter_route_contexts(app.routes))
+
+
 def _application_routes(app) -> set[tuple[str, str]]:
     found = set()
-    for route in app.routes:
+    for route in _routes(app):
         for method in (getattr(route, "methods", None) or set()) - {"HEAD", "OPTIONS"}:
             found.add((method, route.path))
     return found
@@ -99,7 +113,7 @@ def declared_policies(app) -> dict[tuple[str, str], str | None]:
         return hits
 
     out: dict[tuple[str, str], str | None] = {}
-    for route in app.routes:
+    for route in _routes(app):
         methods = (getattr(route, "methods", None) or set()) - {"HEAD", "OPTIONS"}
         dependant = getattr(route, "dependant", None)
         for method in methods:

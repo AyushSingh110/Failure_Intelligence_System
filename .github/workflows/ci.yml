@@ -31,9 +31,9 @@ jobs:
       - name: Install pip-audit
         run: pip install "pip-audit==2.10.1"
       # Enforcing (WP-023, D-083): any vulnerability not listed in
-      # .github/pip-audit-known.txt fails the build. That file lists the findings
-      # known on 2026-12-28, each with its package and fix version, until the
-      # dependency upgrade package removes them. It is never a blanket ignore.
+      # .github/pip-audit-known.txt fails the build. That file lists the accepted
+      # findings, each with its package and reason (after WP-032: one with no fix
+      # published, plus one of unrecorded origin). It is never a blanket ignore.
       - name: Audit Python dependencies
         run: |
           args=()
